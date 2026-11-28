@@ -408,8 +408,10 @@ function initSpeechRecognition() {
   recognition.onresult = (event) => {
     if (state.isSpeaking) return;
     let transcript = '';
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      transcript += event.results[i][0].transcript;
+    // Accumulate all results in the current recognition session so pauses between
+    // multiple items ("5 chai ... aur 3 samosa") do not drop earlier items.
+    for (let i = 0; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript + ' ';
     }
     const clean = transcript.trim();
     if (!clean) return;
@@ -424,12 +426,15 @@ function initSpeechRecognition() {
       if (!state.handsFree && state.isRecording) {
         state.userWantsListening = false;
         try { recognition.stop(); } catch (_) {}
+      } else if (state.handsFree && state.isRecording) {
+        // Restart recognition after processing so the next wake-word session starts with clean results
+        try { recognition.stop(); } catch (_) {}
       }
       if (toProcess) {
         if (state.handsFree) handleHandsFreeSpeech(toProcess);
         else handleTranscript(toProcess);
       }
-    }, 2000);
+    }, 2200);
   };
 
   recognition.onerror = (event) => {

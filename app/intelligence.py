@@ -4,6 +4,25 @@ import json
 import os
 import re
 from datetime import datetime, timedelta
+from typing import Optional
+
+
+def _levenshtein(s1: str, s2: str) -> int:
+    """Compute Levenshtein edit distance between two strings."""
+    if len(s1) < len(s2):
+        return _levenshtein(s2, s1)
+    if len(s2) == 0:
+        return len(s1)
+    prev_row = list(range(len(s2) + 1))
+    for i, c1 in enumerate(s1):
+        curr_row = [i + 1]
+        for j, c2 in enumerate(s2):
+            insertions = prev_row[j + 1] + 1
+            deletions = curr_row[j] + 1
+            substitutions = prev_row[j] + (c1 != c2)
+            curr_row.append(min(insertions, deletions, substitutions))
+        prev_row = curr_row
+    return prev_row[-1]
 
 INDIAN_FESTIVALS = {
     "2026-11-28": "Kartik Purnima / Guru Nanak Jayanti Weekend",
@@ -46,13 +65,16 @@ def get_upcoming_festivals(days: int = 7) -> list[dict]:
 
 
 def _normalize_number_words(text: str) -> str:
-    """Convert common English/Hindi/Tamil/Kannada spoken number words into digits."""
+    """Convert common English/Hindi/Tamil/Kannada/Telugu/Bengali/Marathi spoken number words into digits."""
     word_map = {
         "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
         "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
         "ek": "1", "do": "2", "teen": "3", "char": "4", "paanch": "5", "panch": "5",
+        "chhah": "6", "saat": "7", "aath": "8", "nau": "9", "das": "10",
         "onnu": "1", "rendu": "2", "moonu": "3", "naalu": "4", "anju": "5",
         "ondu": "1", "eradu": "2", "mooru": "3", "nalku": "4", "aidu": "5",
+        "okati": "1", "moodu": "3", "naalugu": "4",
+        "dui": "2", "tin": "3", "don": "2", "pach": "5",
     }
     words = text.split()
     return " ".join(word_map.get(w, w) for w in words)
@@ -174,7 +196,9 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         }
 
     # Check if it's an expense
-    is_expense = any(kw in text for kw in expense_keywords)
+    # Avoid misclassifying menu items like "nimbu soda" or "lemon soda" as raw lemon expenses
+    expense_text = re.sub(r"\b(nimbu\s+soda|nimbu\s+pani|lemon\s+soda|tea\s+stall)\b", " ", text)
+    is_expense = any(kw in expense_text for kw in expense_keywords)
     if is_expense and not any(w in text for w in ["becha", "bika", "sold", "bill"]):
         known_ingredients = {
             "doodh": ("milk", "litre", 60),
@@ -227,68 +251,201 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         if m.get("hindi_name"):
             menu_lookup[m["hindi_name"].lower()] = m
 
-    # Common aliases for street food items
-    aliases = {
-        "tea": "chai",
-        "चाय": "chai",
-        "कॉफी": "coffee",
-        "समोसा": "samosa",
-        "samosas": "samosa",
-        "भज्जी": "bajji",
-        "bhajji": "bajji",
-        "वड़ा": "vada",
-        "vadas": "vada",
-        "டீ": "chai",
-        "காபி": "coffee",
-        "சமோசா": "samosa",
-        "பஜ்ஜி": "bajji",
-        "வடை": "vada",
-        "ಚಹಾ": "chai",
-        "ಟೀ": "chai",
-        "ಕಾಫಿ": "coffee",
-        "ಸಮೋಸಾ": "samosa",
-        "ಬಜ್ಜಿ": "bajji",
-        "ವಡೆ": "vada",
-        "టీ": "chai",
-        "కాఫీ": "coffee",
-        "సమోసా": "samosa",
-        "soda": "lemon_soda",
-        "leamon": "lemon_soda",
-        "leamon soda": "lemon_soda",
-        "nimbu pani": "lemon_soda",
-        "lemon soda": "lemon_soda",
-        "லெமன் சோடா": "lemon_soda",
+    # Comprehensive aliases for street food items in all supported languages + slang
+    aliases: dict[str, str] = {
+        # English variants / common misspellings
+        "tea": "chai", "teas": "chai", "chay": "chai", "chaay": "chai", "chaha": "chai",
+        "cha": "chai", "cutting chai": "chai", "cutting": "chai", "chai tea": "chai",
+        "coffee": "coffee", "coffees": "coffee", "kaapi": "coffee", "kapi": "coffee", "kofi": "coffee",
+        "cappuccino": "coffee", "cofee": "coffee",
+        "samosa": "samosa", "samosas": "samosa", "samose": "samosa", "samosay": "samosa",
+        "samoshe": "samosa", "somosa": "samosa",
+        "bajji": "bajji", "bhajji": "bajji", "bhaji": "bajji", "bajiya": "bajji",
+        "bhajiya": "bajji", "pakora": "bajji", "pakoda": "bajji", "pakode": "bajji",
+        "vada": "vada", "vadas": "vada", "vade": "vada", "wade": "vada", "bada": "vada",
+        "medu vada": "vada", "meduvada": "vada",
+        "soda": "lemon_soda", "lemon soda": "lemon_soda", "lemon_soda": "lemon_soda",
+        "leamon": "lemon_soda", "leamon soda": "lemon_soda", "nimbu soda": "lemon_soda",
+        "nimbu pani": "lemon_soda", "nimbu": "lemon_soda", "lemonade": "lemon_soda",
+        "lime soda": "lemon_soda", "lime": "lemon_soda", "shikanji": "lemon_soda",
+        # Hindi
+        "चाय": "chai", "चाए": "chai", "कॉफी": "coffee", "कॉफ़ी": "coffee",
+        "समोसा": "samosa", "समोसे": "samosa", "भज्जी": "bajji", "भजिया": "bajji",
+        "पकोड़ा": "bajji", "वड़ा": "vada", "वडा": "vada", "नींबू": "lemon_soda",
+        "नींबू पानी": "lemon_soda", "नींबू सोडा": "lemon_soda",
+        # Tamil
+        "டீ": "chai", "தேநீர்": "chai", "காபி": "coffee", "காஃபி": "coffee",
+        "சமோசா": "samosa", "பஜ்ஜி": "bajji", "வடை": "vada", "வடா": "vada",
+        "எலுமிச்சை சோடா": "lemon_soda", "லெமன் சோடா": "lemon_soda",
+        "எலுமிச்சை": "lemon_soda",
+        # Kannada
+        "ಚಹಾ": "chai", "ಟೀ": "chai", "ಕಾಫಿ": "coffee", "ಕಾಫೀ": "coffee",
+        "ಸಮೋಸಾ": "samosa", "ಬಜ್ಜಿ": "bajji", "ವಡೆ": "vada", "ವಡಾ": "vada",
+        "ನಿಂಬೆ ಸೋಡಾ": "lemon_soda", "ನಿಂಬೆ": "lemon_soda",
+        # Telugu
+        "టీ": "chai", "చాయ్": "chai", "కాఫీ": "coffee", "సమోసా": "samosa",
+        "బజ్జీ": "bajji", "వడ": "vada", "వడా": "vada",
+        "నిమ్మ సోడా": "lemon_soda", "నిమ్మ": "lemon_soda",
+        # Bengali
+        "চা": "chai", "চায়": "chai", "কফি": "coffee", "সমোসা": "samosa",
+        "সিঙ্গারা": "samosa", "বড়া": "vada", "পকোড়া": "bajji",
+        "লেবু সোডা": "lemon_soda", "লেবু": "lemon_soda",
+        # Marathi
+        "चहा": "chai", "कॉफी": "coffee", "समोसा": "samosa",
+        "भजी": "bajji", "वडा": "vada", "बटाटा वडा": "vada",
+        "लिंबू सोडा": "lemon_soda", "लिंबू": "lemon_soda",
     }
 
+    def _match_menu_item(word: str) -> Optional[dict]:
+        """Match a word to a menu item using exact lookup, alias map, then fuzzy match."""
+        w = word.strip().lower()
+        if not w:
+            return None
+        # 1. Direct menu lookup
+        if w in menu_lookup:
+            return menu_lookup[w]
+        if w.replace(" ", "_") in menu_lookup:
+            return menu_lookup[w.replace(" ", "_")]
+        # 2. Alias lookup
+        if w in aliases and aliases[w] in menu_lookup:
+            return menu_lookup[aliases[w]]
+        # 3. Substring match in aliases (for multi-word aliases)
+        for alias, canonical in aliases.items():
+            if alias in w and canonical in menu_lookup:
+                return menu_lookup[canonical]
+        # 4. Fuzzy match against menu names and aliases (Levenshtein distance ≤ 2)
+        best_match = None
+        best_dist = 3  # threshold
+        for key in menu_lookup:
+            d = _levenshtein(w, key)
+            if d < best_dist:
+                best_dist = d
+                best_match = menu_lookup[key]
+        for alias, canonical in aliases.items():
+            if canonical in menu_lookup:
+                d = _levenshtein(w, alias)
+                if d < best_dist:
+                    best_dist = d
+                    best_match = menu_lookup[canonical]
+        return best_match
+
+    # ---- MULTI-ITEM PARSER ----
+    # Strategy: find all <number> <word> and <word> <number> pairs using regex,
+    # then match each word to a menu item. This handles:
+    # "5 chai 3 samosa 2 coffee", "chai 5 samosa 3", "5 டீ 3 சமோசா",
+    # "5 ಚಹಾ 3 ಸಮೋಸಾ 2 ಕಾಫಿ", mixed language, etc.
+
+    # Remove common sale/billing keywords that aren't menu items
+    sale_noise = [
+        "becha", "bika", "sold", "bill", "becho", "bikey", "bikha",
+        "sale", "selling", "sell", "diya", "diye", "rupye", "rupees",
+        "rupaya", "rs", "ka", "ki", "ke", "ko", "mein", "hai",
+        "விற்றேன்", "விற்பனை", "ಮಾರಿದೆ", "ಮಾರಾಟ", "అమ్మాను", "बेचा",
+        "bika", "bikha", "dena", "de", "do",
+    ]
+    cleaned = text
+    for noise in sale_noise:
+        cleaned = re.sub(r"\b" + re.escape(noise) + r"\b", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+
+    # Pattern: capture all (number, word) and (word, number) pairs
+    # Also handle conjunctions between items
+    cleaned = re.sub(r"\b(aur|and|or|,|&)\b", " ", cleaned)
+    cleaned = re.sub(r"[,&]", " ", cleaned)
+    # Remove Tamil/Kannada/Telugu conjunctions
+    cleaned = re.sub(r"\bமற்றும்\b|\bಮತ್ತು\b|\bమరియు\b|\bআর\b|\bआणि\b", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+
     parsed_items = []
-    # Split by comma, conjunctions, or before "<number> <word>" boundaries
-    segments = re.split(r"[,&]|\band\b|\baur\b|\bமற்றும்\b|\bಮತ್ತು\b|(?=\d+\s+\S)", text)
-    for seg in segments:
-        seg = seg.strip()
-        if not seg:
-            continue
+    seen_names: set[str] = set()
 
-        matched_menu = None
-        for key, m_obj in menu_lookup.items():
-            if key in seg or key.replace("_", " ") in seg:
-                matched_menu = m_obj
-                break
-        if not matched_menu:
-            for alias, canonical in aliases.items():
-                if alias in seg and canonical in menu_lookup:
-                    matched_menu = menu_lookup[canonical]
-                    break
+    # Pattern 1: <number> <word(s)> — e.g., "5 chai", "3 lemon soda", "5 ಚಹಾ"
+    # Pattern 2: <word(s)> <number> — e.g., "chai 5", "ಚಹಾ 5"
+    # We use a greedy scan: find each number-word or word-number pair
 
-        if matched_menu:
-            nums = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", seg)]
-            qty = int(nums[0]) if nums else 1
-            parsed_items.append(
-                {
-                    "name": matched_menu["name"],
-                    "qty": qty,
-                    "price": float(matched_menu["price"]),
-                }
-            )
+    # First, try to extract <number> <non-number-word> groups
+    # Split into tokens, then scan for number+word or word+number pairs
+    tokens = cleaned.split()
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        # Case 1: token is a number, next token(s) are a food word
+        if re.match(r"^\d+(?:\.\d+)?$", token):
+            qty = int(float(token))
+            # Collect the next non-number token(s) as the food name
+            food_words = []
+            j = i + 1
+            while j < len(tokens) and not re.match(r"^\d+(?:\.\d+)?$", tokens[j]):
+                food_words.append(tokens[j])
+                j += 1
+            if food_words:
+                # Try matching progressively shorter word groups
+                matched = None
+                for end in range(len(food_words), 0, -1):
+                    candidate = " ".join(food_words[:end])
+                    matched = _match_menu_item(candidate)
+                    if matched:
+                        i = i + 1 + end
+                        break
+                if not matched and len(food_words) >= 1:
+                    # Try each word individually
+                    matched = _match_menu_item(food_words[0])
+                    if matched:
+                        i = i + 2
+                if matched and matched["name"] not in seen_names:
+                    parsed_items.append({
+                        "name": matched["name"],
+                        "qty": qty,
+                        "price": float(matched["price"]),
+                    })
+                    seen_names.add(matched["name"])
+                elif matched and matched["name"] in seen_names:
+                    # Update qty of existing item
+                    for pi in parsed_items:
+                        if pi["name"] == matched["name"]:
+                            pi["qty"] += qty
+                            break
+                    i = i if i > (i) else i + 2
+                else:
+                    i += 1
+            else:
+                i += 1
+        else:
+            # Case 2: token is a word, check if next token is a number
+            if i + 1 < len(tokens) and re.match(r"^\d+(?:\.\d+)?$", tokens[i + 1]):
+                matched = _match_menu_item(token)
+                if matched:
+                    qty = int(float(tokens[i + 1]))
+                    if matched["name"] not in seen_names:
+                        parsed_items.append({
+                            "name": matched["name"],
+                            "qty": qty,
+                            "price": float(matched["price"]),
+                        })
+                        seen_names.add(matched["name"])
+                    i += 2
+                    continue
+            # Case 3: standalone word without number — try to match, qty=1
+            matched = _match_menu_item(token)
+            if matched and matched["name"] not in seen_names:
+                # Only add standalone if no numbers were found anywhere (single item order)
+                # Defer these; collect them and add only if no numbered items found
+                pass
+            i += 1
+
+    # If no numbered items found, try matching each token as qty=1
+    if not parsed_items:
+        for token in tokens:
+            if re.match(r"^\d+(?:\.\d+)?$", token):
+                continue
+            matched = _match_menu_item(token)
+            if matched and matched["name"] not in seen_names:
+                parsed_items.append({
+                    "name": matched["name"],
+                    "qty": 1,
+                    "price": float(matched["price"]),
+                })
+                seen_names.add(matched["name"])
 
     if parsed_items:
         return {
@@ -444,6 +601,13 @@ async def generate_advice(
             tips.append(f"ಅದ್ಭುತ! ₹{int(target)} ಗುರಿ ದಾಟಿದೆ — ಲಾಭ ₹{int(profit)}.")
         else:
             tips.append(f"ಇಂದಿನ ಲಾಭ ₹{int(profit)}. {top_item_name} ಹೆಚ್ಚು ಮಾರಾಟವಾಗಿದೆ.")
+        if festivals:
+            tips.append(f"ಮುಂಬರುವ {festivals[0]['name']} — ಹೆಚ್ಚುವರಿ ಸರಕು ಇಟ್ಟುಕೊಳ್ಳಿ.")
+        if weather.get("rain_likely"):
+            tips.append("ಮಳೆ ಸಾಧ್ಯತೆ — ಬಿಸಿ ಚಹಾ ಮತ್ತು ಬಜ್ಜಿ ಸಿದ್ಧವಾಗಿರಲಿ.")
+        if price_changes and price_changes[0].get("change_pct", 0) > 0:
+            latest = price_changes[0]
+            tips.append(f"ಎಚ್ಚರಿಕೆ: {latest['ingredient_name']} ಬೆಲೆ {latest['change_pct']}% ಹೆಚ್ಚಾಗಿದೆ.")
         return " ".join(tips)
 
     if lang.startswith("bn"):
@@ -453,6 +617,13 @@ async def generate_advice(
             tips.append(f"দারুণ! ₹{int(target)} লক্ষ্য ছাড়িয়ে আজকের লাভ ₹{int(profit)}।")
         else:
             tips.append(f"আজকের লাভ ₹{int(profit)}। {top_item_name} সবচেয়ে বেশি বিক্রি হয়েছে।")
+        if festivals:
+            tips.append(f"সামনে {festivals[0]['name']} আসছে — বাড়তি মজুত রাখুন।")
+        if weather.get("rain_likely"):
+            tips.append("বৃষ্টির সম্ভাবনা — গরম চা আর পকোড়া তৈরি রাখুন।")
+        if price_changes and price_changes[0].get("change_pct", 0) > 0:
+            latest = price_changes[0]
+            tips.append(f"সতর্কতা: {latest['ingredient_name']}-এর দাম {latest['change_pct']}% বেড়েছে।")
         return " ".join(tips)
 
     if lang.startswith("mr"):
@@ -462,6 +633,13 @@ async def generate_advice(
             tips.append(f"छान! ₹{int(target)} चे लक्ष्य पार करून आज ₹{int(profit)} नफा झाला.")
         else:
             tips.append(f"आजचा नफा ₹{int(profit)} आहे. {top_item_name} सर्वाधिक विकला गेला.")
+        if festivals:
+            tips.append(f"लवकरच {festivals[0]['name']} येत आहे — जास्त साठा ठेवा.")
+        if weather.get("rain_likely"):
+            tips.append("पाऊस अपेक्षित — गरम चहा आणि भजी तयार ठेवा.")
+        if price_changes and price_changes[0].get("change_pct", 0) > 0:
+            latest = price_changes[0]
+            tips.append(f"इशारा: {latest['ingredient_name']} चा दर {latest['change_pct']}% वाढला आहे.")
         return " ".join(tips)
 
 
@@ -712,16 +890,20 @@ async def answer_assistant_question(question: str, context: dict) -> dict:
         if topic == "stock":
             low = [s for s in inventory if s.get("needs_restock")]
             milk_row = next((s for s in inventory if s["ingredient"] == "milk"), None)
-            if "milk" in q or "பால்" in q or "ಹಾಲು" in q or "doodh" in q:
+            if any(m in q for m in ["milk", "பால்", "ಹಾಲು", "పాలు", "দুধ", "दूध", "doodh"]):
                 if milk_row:
                     if lang.startswith("ta"):
                         return f"பால் இருப்பு: {milk_row['current_stock']} {milk_row['unit']} (குறைந்தபட்சம்: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
                     if lang.startswith("kn"):
                         return f"ಹಾಲು ದಾಸ್ತಾನು: {milk_row['current_stock']} {milk_row['unit']} (ಕನಿಷ್ಠ: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
+                    if lang.startswith("te"):
+                        return f"పాలు స్టాక్: {milk_row['current_stock']} {milk_row['unit']} (కనీసం: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
                     if lang.startswith("bn"):
                         return f"দুধের স্টক: {milk_row['current_stock']} {milk_row['unit']} (সর্বনিম্ন: {milk_row['min_stock']} {milk_row['unit']})।", "Calculated Inventory"
                     if lang.startswith("mr"):
                         return f"दुधाचा साठा: {milk_row['current_stock']} {milk_row['unit']} (किमान: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
+                    if lang.startswith("hi"):
+                        return f"Doodh ka stock: {milk_row['current_stock']} {milk_row['unit']} (minimum: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
                     return f"You have {milk_row['current_stock']} {milk_row['unit']} of milk left (minimum threshold: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
             if low:
                 names = ", ".join(f"{s['ingredient']} ({s['current_stock']} {s['unit']})" for s in low[:3])
@@ -729,6 +911,14 @@ async def answer_assistant_question(question: str, context: dict) -> dict:
                     return f"குறைந்த இருப்பு: {names}.", "Calculated Inventory"
                 if lang.startswith("kn"):
                     return f"ಕಡಿಮೆ ದಾಸ್ತಾನು: {names}.", "Calculated Inventory"
+                if lang.startswith("te"):
+                    return f"తక్కువ స్టాక్: {names}.", "Calculated Inventory"
+                if lang.startswith("bn"):
+                    return f"কম স্টক: {names}।", "Calculated Inventory"
+                if lang.startswith("mr"):
+                    return f"कमी साठा: {names}.", "Calculated Inventory"
+                if lang.startswith("hi"):
+                    return f"Kam stock wale items: {names}.", "Calculated Inventory"
                 return f"Low stock items right now: {names}.", "Calculated Inventory"
             return "All tracked ingredients are currently above their minimum stock thresholds.", "Calculated Inventory"
 
@@ -740,6 +930,14 @@ async def answer_assistant_question(question: str, context: dict) -> dict:
                 return f"விலை எச்சரிக்கை: {pc['ingredient_name']} {pc['change_pct']}% உயர்ந்துள்ளது (₹{pc['old_price']} → ₹{pc['new_price']}).", "Observed Price History"
             if lang.startswith("kn"):
                 return f"ಬೆಲೆ ಎಚ್ಚರಿಕೆ: {pc['ingredient_name']} {pc['change_pct']}% ಹೆಚ್ಚಾಗಿದೆ (₹{pc['old_price']} → ₹{pc['new_price']}).", "Observed Price History"
+            if lang.startswith("te"):
+                return f"ధర హెచ్చరిక: {pc['ingredient_name']} {pc['change_pct']}% పెరిగింది (₹{pc['old_price']} → ₹{pc['new_price']}).", "Observed Price History"
+            if lang.startswith("bn"):
+                return f"দাম বৃদ্ধির সতর্কতা: {pc['ingredient_name']} {pc['change_pct']}% বেড়েছে (₹{pc['old_price']} → ₹{pc['new_price']})।", "Observed Price History"
+            if lang.startswith("mr"):
+                return f"भाववाढ इशारा: {pc['ingredient_name']} {pc['change_pct']}% वाढले (₹{pc['old_price']} → ₹{pc['new_price']}).", "Observed Price History"
+            if lang.startswith("hi"):
+                return f"Price alert: {pc['ingredient_name']} ka rate {pc['change_pct']}% badha hai (₹{pc['old_price']} → ₹{pc['new_price']}).", "Observed Price History"
             return f"Recent price change: {pc['ingredient_name']} moved {pc['change_pct']}% (₹{pc['old_price']} to ₹{pc['new_price']}).", "Observed Price History"
 
         if topic == "profit_why":
@@ -785,25 +983,26 @@ async def answer_assistant_question(question: str, context: dict) -> dict:
             return f"Aaj {bills_cnt} bills mein ₹{sales} bikri aur ₹{expenses} kharcha hua (Munafa: ₹{profit} vs Target ₹{target}).", "Observed Today Data"
         return f"Today you earned ₹{sales} across {bills_cnt} bills with ₹{expenses} in expenses (estimated profit: ₹{profit} vs ₹{target} target).", "Observed Today Data"
 
-    if any(w in q for w in ["tomorrow", "buy", "kal", "lena", "procurement", "stock up", "நாளை", "ನಾಳೆ", "రేపు"]):
+    if any(w in q for w in ["tomorrow", "buy", "kal", "lena", "procurement", "stock up", "நாளை", "ನಾಳೆ", "రేపు", "কাল", "কিনব", "उद्या", "खरेदी"]):
         ans, src = _loc("tomorrow")
         return {"answer": ans, "source": src}
-    if any(w in q for w in ["most", "top", "best", "zyada", "sell", "அதிகம்", "ಹೆಚ್ಚು"]):
+    if any(w in q for w in ["most", "top", "best", "zyada", "sell", "அதிகம்", "ಹೆಚ್ಚು", "ఎక్కువ", "বেশি", "सर्वाधिक"]):
         ans, src = _loc("top")
         return {"answer": ans, "source": src}
-    if any(w in q for w in ["milk", "stock", "left", "inventory", "kitna bacha", "பால்", "ಹಾಲು", "இருப்பு", "ದಾಸ್ತಾನು"]):
+    if any(w in q for w in ["milk", "stock", "left", "inventory", "kitna bacha", "பால்", "ಹಾಲು", "పాలు", "দুধ", "दूध", "இருப்பு", "ದಾಸ್ತಾನು", "స్టాక్", "স্টক", "साठा"]):
         ans, src = _loc("stock")
         return {"answer": ans, "source": src}
-    if any(w in q for w in ["price", "hike", "cost", "expensive", "விலை", "ಬೆಲೆ"]):
+    if any(w in q for w in ["price", "hike", "cost", "expensive", "விலை", "ಬೆಲೆ", "ధర", "দাম", "भाव"]):
         ans, src = _loc("price")
         return {"answer": ans, "source": src}
-    if any(w in q for w in ["why", "lower", "loss", "margin", "profit", "earn", "sales", "today", "லாபம்", "ಲಾಭ", "இன்று", "ಇಂದು", "आज", "लाभ"]):
-        ans, src = _loc("profit_why") if any(w in q for w in ["why", "lower", "loss", "margin"]) else _loc("today")
+    if any(w in q for w in ["why", "lower", "loss", "margin", "profit", "earn", "sales", "today", "kamai", "bikri", "லாபம்", "குறைவு", "வருமானம்", "இன்று", "ಲಾಭ", "ಕಡಿಮೆ", "ಗಳಿಸಿದೆ", "ಇಂದು", "లాభం", "తగ్గింది", "సంపాదించాను", "ఈ రోజు", "লাভ", "কম", "আয়", "আজ", "नफा", "कमी", "कमाई", "आज", "लाभ"]):
+        is_why = any(w in q for w in ["why", "lower", "loss", "margin", "kam", "குறைவு", "ஏன்", "ಕಡಿಮೆ", "ಏಕೆ", "తగ్గింది", "ఎందుకు", "কম", "কেন", "कमी", "का"])
+        ans, src = _loc("profit_why") if is_why else _loc("today")
         return {"answer": ans, "source": src}
-    if any(w in q for w in ["week", "hafte", "7 day", "வாரம்", "ವಾರ"]):
+    if any(w in q for w in ["week", "hafte", "7 day", "வாரம்", "ವಾರ", "వారం", "সপ্তাহ", "आठवडा"]):
         ans, src = _loc("week")
         return {"answer": ans, "source": src}
-    if any(w in q for w in ["tip", "advice", "improve", "grow", "increase", "help", "idea", "யோசனை", "ಸಲಹೆ"]):
+    if any(w in q for w in ["tip", "advice", "improve", "grow", "increase", "help", "idea", "யோசனை", "ಸಲಹೆ", "సలహా", "পরামর্শ", "सल्ला"]):
         ans, src = _loc("tomorrow")
         return {"answer": ans, "source": src}
 
@@ -816,6 +1015,21 @@ async def answer_assistant_question(question: str, context: dict) -> dict:
     if lang.startswith("kn"):
         return {
             "answer": "ಈ ಪ್ರಶ್ನೆಗೆ ಮುಕ್ತ AI ಉತ್ತರಕ್ಕಾಗಿ GEMINI_API_KEY ಸೇರಿಸಿ. ಸದ್ಯಕ್ಕೆ ಇಂದಿನ ಮಾರಾಟ, ಲಾಭ, ಹಾಲು ದಾಸ್ತಾನು ಅಥವಾ ನಾಳೆಯ ಖರೀದಿ ಬಗ್ಗೆ ಕೇಳಿ.",
+            "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
+        }
+    if lang.startswith("te"):
+        return {
+            "answer": "ఈ ప్రశ్నకు పూర్తి AI సమాధానం కోసం GEMINI_API_KEY జోడించండి. ప్రస్తుతం ఈ రోజు అమ్మకాలు, లాభం, పాలు స్టాక్ లేదా రేపటి కొనుగోలు గురించి అడగండి.",
+            "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
+        }
+    if lang.startswith("bn"):
+        return {
+            "answer": "এই প্রশ্নের পূর্ণ AI উত্তরের জন্য GEMINI_API_KEY যোগ করুন। এখন আজকের বিক্রি, লাভ, দুধের স্টক বা আগামীকালের কেনাকাটা সম্পর্কে জিজ্ঞাসা করুন।",
+            "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
+        }
+    if lang.startswith("mr"):
+        return {
+            "answer": "या प्रश्नाच्या पूर्ण AI उत्तरासाठी GEMINI_API_KEY जोडा. सध्या तुम्ही आजची विक्री, नफा, दुधाचा साठा किंवा उद्याच्या खरेदीबद्दल विचारू शकता.",
             "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
         }
     if lang.startswith("hi"):
