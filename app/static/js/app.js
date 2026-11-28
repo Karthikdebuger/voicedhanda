@@ -34,6 +34,13 @@ const UI_STRINGS = {
     btnAsk: "Poochein", askEarn: "Aaj kitni kamai hui?", askBuy: "Kal kya kharidna hai?", askWhy: "Munafa kam kyun hai?", askMilk: "Kitna doodh bacha hai?",
     setProfileTitle: "Dukaan ki Jankari", lblBizName: "Dukaan ka Naam", lblCity: "Shehar", lblTarget: "Rozana Target (₹)", lblLang: "Bhasha",
     restockedMsg: (ing, qty, unit) => `${ing} restock ho gaya: ab ${qty} ${unit} hai.`,
+    openedView: (v) => `${v} khul gaya.`,
+    addedIngredient: (n, q, u) => `${n} (${q} ${u}) saman mein jod diya.`,
+    recipeSaved: (f, q, i) => `Recipe save hui: ${f} mein ${q} ${i}.`,
+    targetUpdated: (t) => `Daily target ₹${t} set ho gaya.`,
+    menuAdded: (n, p) => `Menu mein ${n} ₹${p} par jod diya.`,
+    removedItem: (n) => `${n} hata diya.`,
+    updatedItem: (n, q) => `${n} ab ${q} ho gaya.`,
   },
   'ta-IN': {
     billPreview: (t) => `பில் மொத்தம் ${t} ரூபாய். உறுதிப்படுத்த Confirm சொல்லவும்.`,
@@ -70,6 +77,13 @@ const UI_STRINGS = {
     btnAsk: 'கேள்', askEarn: 'இன்று எவ்வளவு வருமானம்?', askBuy: 'நாளை என்ன வாங்க வேண்டும்?', askWhy: 'லாபம் ஏன் குறைவு?', askMilk: 'எவ்வளவு பால் உள்ளது?',
     setProfileTitle: 'கடை விவரம்', lblBizName: 'கடை பெயர்', lblCity: 'நகரம்', lblTarget: 'தினசரி இலக்கு (₹)', lblLang: 'மொழி',
     restockedMsg: (ing, qty, unit) => `${ing} இருப்பு சேர்க்கப்பட்டது: தற்போது ${qty} ${unit}.`,
+    openedView: (v) => `${v} திறக்கப்பட்டது.`,
+    addedIngredient: (n, q, u) => `பொருள் சேர்க்கப்பட்டது: ${n} (${q} ${u}).`,
+    recipeSaved: (f, q, i) => `செய்முறை சேமிக்கப்பட்டது: ${f} - ${q} ${i}.`,
+    targetUpdated: (t) => `தினசரி இலக்கு ₹${t} என மாற்றப்பட்டது.`,
+    menuAdded: (n, p) => `மெனுவில் ${n} ₹${p} சேர்க்கப்பட்டது.`,
+    removedItem: (n) => `${n} நீக்கப்பட்டது.`,
+    updatedItem: (n, q) => `${n} எண்ணிக்கை ${q} ஆக மாற்றப்பட்டது.`,
   },
   'kn-IN': {
     billPreview: (t) => `ಬಿಲ್ ಒಟ್ಟು ${t} ರೂಪಾಯಿ. ದೃಢೀಕರಿಸಲು Confirm ಹೇಳಿ.`,
@@ -106,6 +120,13 @@ const UI_STRINGS = {
     btnAsk: 'ಕೇಳಿ', askEarn: 'ಇಂದು ಎಷ್ಟು ಗಳಿಸಿದೆ?', askBuy: 'ನಾಳೆ ಏನು ಖರೀದಿಸಬೇಕು?', askWhy: 'ಲಾಭ ಏಕೆ ಕಡಿಮೆ?', askMilk: 'ಎಷ್ಟು ಹಾಲು ಉಳಿದಿದೆ?',
     setProfileTitle: 'ವ್ಯಾಪಾರ ವಿವರ', lblBizName: 'ಅಂಗಡಿ ಹೆಸರು', lblCity: 'ನಗರ', lblTarget: 'ದೈನಂದಿನ ಗುರಿ (₹)', lblLang: 'ಭಾಷೆ',
     restockedMsg: (ing, qty, unit) => `${ing} ಮರುಪೂರಣವಾಗಿದೆ: ಈಗ ${qty} ${unit} ಇದೆ.`,
+    openedView: (v) => `${v} ತೆರೆಯಲಾಗಿದೆ.`,
+    addedIngredient: (n, q, u) => `ಪದಾರ್ಥ ಸೇರಿಸಲಾಗಿದೆ: ${n} (${q} ${u}).`,
+    recipeSaved: (f, q, i) => `ಪಾಕವಿಧಾನ ಉಳಿಸಲಾಗಿದೆ: ${f} - ${q} ${i}.`,
+    targetUpdated: (t) => `ದೈನಂದಿನ ಗುರಿ ₹${t} ಗೆ ನವೀಕರಿಸಲಾಗಿದೆ.`,
+    menuAdded: (n, p) => `ಮೆನುಗೆ ${n} ₹${p} ಸೇರಿಸಲಾಗಿದೆ.`,
+    removedItem: (n) => `${n} ತೆಗೆದುಹಾಕಲಾಗಿದೆ.`,
+    updatedItem: (n, q) => `${n} ಪ್ರಮಾಣ ${q} ಆಗಿದೆ.`,
   },
   'te-IN': {
     billPreview: (t) => `బిల్ మొత్తం ${t} రూపాయలు. Confirm చెప్పండి.`,
@@ -142,6 +163,13 @@ const UI_STRINGS = {
     btnAsk: 'అడుగు', askEarn: 'ఈ రోజు ఎంత సంపాదించాను?', askBuy: 'రేపు ఏమి కొనాలి?', askWhy: 'లాభం ఎందుకు తగ్గింది?', askMilk: 'పాలు ఎంత మిగిలాయి?',
     setProfileTitle: 'వ్యాపార వివరాలు', lblBizName: 'షాప్ పేరు', lblCity: 'నగరం', lblTarget: 'రోజువారీ లక్ష్యం (₹)', lblLang: 'భాష',
     restockedMsg: (ing, qty, unit) => `${ing} రీస్టాక్ అయింది: ఇప్పుడు ${qty} ${unit}.`,
+    openedView: (v) => `${v} తెరవబడింది.`,
+    addedIngredient: (n, q, u) => `పదార్థం జోడించబడింది: ${n} (${q} ${u}).`,
+    recipeSaved: (f, q, i) => `వంటకం సేవ్ అయింది: ${f} - ${q} ${i}.`,
+    targetUpdated: (t) => `రోజువారీ లక్ష్యం ₹${t} కు మార్చబడింది.`,
+    menuAdded: (n, p) => `మెనూలో ${n} ₹${p} జోడించబడింది.`,
+    removedItem: (n) => `${n} తొలగించబడింది.`,
+    updatedItem: (n, q) => `${n} పరిమాణం ${q} కు మార్చబడింది.`,
   },
   'en-IN': {
     billPreview: (t) => `Bill total is ${t} rupees. Say confirm or tap Confirm.`,
@@ -178,6 +206,13 @@ const UI_STRINGS = {
     btnAsk: 'Ask', askEarn: 'How much did I earn today?', askBuy: 'What should I buy tomorrow?', askWhy: 'Why is my profit lower?', askMilk: 'How much milk do I have left?',
     setProfileTitle: 'Business Profile', lblBizName: 'Business Name', lblCity: 'City', lblTarget: 'Daily Earning Target (₹)', lblLang: 'Preferred Language',
     restockedMsg: (ing, qty, unit) => `Restocked ${ing}: now ${qty} ${unit}.`,
+    openedView: (v) => `Opened ${v}.`,
+    addedIngredient: (n, q, u) => `Added ingredient ${n} (${q} ${u}).`,
+    recipeSaved: (f, q, i) => `Recipe saved: ${f} uses ${q} ${i}.`,
+    targetUpdated: (t) => `Daily target updated to ₹${t}.`,
+    menuAdded: (n, p) => `Added ${n} at ₹${p} to menu.`,
+    removedItem: (n) => `Removed ${n}.`,
+    updatedItem: (n, q) => `Updated ${n} to ${q}.`,
   },
   'bn-IN': {
     billPreview: (t) => `বিল মোট ${t} টাকা। নিশ্চিত করতে Confirm বলুন।`,
@@ -214,6 +249,13 @@ const UI_STRINGS = {
     btnAsk: 'জিজ্ঞাসা', askEarn: 'আজ কত আয় হয়েছে?', askBuy: 'কাল কী কিনব?', askWhy: 'লাভ কম কেন?', askMilk: 'কতটা দুধ আছে?',
     setProfileTitle: 'দোকানের তথ্য', lblBizName: 'দোকানের নাম', lblCity: 'শহর', lblTarget: 'দৈনিক লক্ষ্য (₹)', lblLang: 'ভাষা',
     restockedMsg: (ing, qty, unit) => `${ing} রিস্টক হয়েছে: এখন ${qty} ${unit}।`,
+    openedView: (v) => `${v} খোলা হয়েছে।`,
+    addedIngredient: (n, q, u) => `উপাদান যোগ হয়েছে: ${n} (${q} ${u})।`,
+    recipeSaved: (f, q, i) => `রেসিপি সেভ হয়েছে: ${f} - ${q} ${i}।`,
+    targetUpdated: (t) => `দৈনিক লক্ষ্য ₹${t} সেট হয়েছে।`,
+    menuAdded: (n, p) => `মেনুতে ${n} ₹${p} যোগ হয়েছে।`,
+    removedItem: (n) => `${n} সরানো হয়েছে।`,
+    updatedItem: (n, q) => `${n} এখন ${q} হয়েছে।`,
   },
   'mr-IN': {
     billPreview: (t) => `बिल एकूण ${t} रुपये. खात्री करण्यासाठी Confirm म्हणा.`,
@@ -250,14 +292,21 @@ const UI_STRINGS = {
     btnAsk: 'विचारा', askEarn: 'आज किती कमाई झाली?', askBuy: 'उद्या काय खरेदी करू?', askWhy: 'नफा कमी का आहे?', askMilk: 'दूध किती शिल्लक आहे?',
     setProfileTitle: 'व्यवसाय माहिती', lblBizName: 'दुकानाचे नाव', lblCity: 'शहर', lblTarget: 'दैनिक लक्ष्य (₹)', lblLang: 'भाषा',
     restockedMsg: (ing, qty, unit) => `${ing} रीस्टॉक झाले: आता ${qty} ${unit} आहे.`,
+    openedView: (v) => `${v} उघडले आहे.`,
+    addedIngredient: (n, q, u) => `साहित्य जोडले: ${n} (${q} ${u}).`,
+    recipeSaved: (f, q, i) => `पाककृती सेव्ह झाली: ${f} - ${q} ${i}.`,
+    targetUpdated: (t) => `दैनिक लक्ष्य ₹${t} सेट केले आहे.`,
+    menuAdded: (n, p) => `मेनूमध्ये ${n} ₹${p} जोडले.`,
+    removedItem: (n) => `${n} काढले आहे.`,
+    updatedItem: (n, q) => `${n} आता ${q} झाले आहे.`,
   },
 };
 
-function tStr(key, arg) {
+function tStr(key, ...args) {
   const lang = state.vendor?.language || 'hi-IN';
   const pack = UI_STRINGS[lang] || UI_STRINGS['hi-IN'];
   const val = pack[key] || UI_STRINGS['hi-IN'][key];
-  return typeof val === 'function' ? val(arg) : val;
+  return typeof val === 'function' ? val(...args) : val;
 }
 
 const VIEW_TITLES = {
@@ -655,7 +704,7 @@ async function handleTranscript(transcript) {
       if (state.pendingBill.items.length > 1) {
         const removed = state.pendingBill.items.pop();
         renderReceipt(state.pendingBill.items, state.pendingBill.mode);
-        const msg = `Removed ${removed.name}.`;
+        const msg = tStr('removedItem', removed.name);
         showToast(msg, 'info');
         speak(msg);
       } else {
@@ -673,17 +722,19 @@ async function handleTranscript(transcript) {
       if (found && newQty > 0) {
         found.qty = newQty;
         renderReceipt(state.pendingBill.items, state.pendingBill.mode);
-        const msg = `Updated ${found.name} to ${newQty}.`;
+        const msg = tStr('updatedItem', found.name, newQty);
         showToast(msg, 'success');
         speak(msg);
         return;
       }
     }
-    if (/\b(confirm|haan|ha|yes|ok|okay|save|theek|thik)\b/.test(lower)) {
+    const confirmWords = ['confirm', 'haan', 'ha', 'yes', 'ok', 'okay', 'save', 'theek', 'thik', 'हाँ', 'ठीक', 'सेव', 'ஆம்', 'சரி', 'சேமி', 'ಹೌದು', 'ಸರಿ', 'ಉಳಿಸಿ', 'అవును', 'సరే', 'సేవ్', 'হ্যাঁ', 'ঠিক', 'সেভ', 'हो', 'सेव्ह'];
+    const cancelWords = ['cancel', 'nahi', 'na', 'no', 'ruko', 'mat', 'नहीं', 'रद्द', 'ரத்து', 'வேண்டாம்', 'ರದ್ದು', 'ಬೇಡ', 'రద్దు', 'వద్దు', 'বাতিল', 'না', 'नको'];
+    if (confirmWords.some((w) => lower.includes(w))) {
       await confirmPendingBill();
       return;
     }
-    if (/\b(cancel|nahi|na|no|ruko|mat)\b/.test(lower)) {
+    if (cancelWords.some((w) => lower.includes(w))) {
       cancelPendingBill();
       return;
     }
@@ -693,11 +744,13 @@ async function handleTranscript(transcript) {
     const lang = document.getElementById('global-lang-select')?.value || state.vendor?.language || 'hi-IN';
     const parsed = await api('POST', '/api/parse', { transcript, language: lang });
     if (parsed.intent === 'bill' && parsed.items?.length) {
+      if (state.currentView !== 'billing') switchView('billing');
       state.pendingBill = { items: parsed.items, transcript, mode: 'bill' };
       renderReceipt(parsed.items, 'bill');
       const total = parsed.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
       speak(tStr('billPreview', Math.round(total)));
     } else if (parsed.intent === 'expense' && parsed.items?.length) {
+      if (state.currentView !== 'billing') switchView('billing');
       state.pendingBill = { items: parsed.items, transcript, mode: 'expense' };
       renderReceipt(parsed.items, 'expense');
       const total = parsed.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
@@ -705,14 +758,21 @@ async function handleTranscript(transcript) {
     } else if (parsed.intent === 'restock' && parsed.items?.length) {
       const rItem = parsed.items[0];
       const res = await api('POST', '/api/restock', { ingredient: rItem.ingredient, qty: rItem.qty });
-      const msg = `Restocked ${res.ingredient}: now ${res.current_stock} ${res.unit}.`;
+      const msg = tStr('restockedMsg', res.ingredient, res.current_stock, res.unit);
       showFeedback(msg);
       speak(msg);
       showToast(msg, 'success');
       await refreshGlobalBadges();
+      if (state.currentView === 'inventory') await loadInventory();
     } else if (parsed.intent === 'navigate' && parsed.view) {
       switchView(parsed.view);
-      const msg = `Opened ${parsed.view}.`;
+      const viewKeyMap = {
+        dashboard: 'navDashboard', billing: 'navBilling', expenses: 'navExpenses',
+        inventory: 'navInventory', insights: 'navInsights', reports: 'navReports',
+        assistant: 'navAdvisor', settings: 'navSettings',
+      };
+      const localizedView = tStr(viewKeyMap[parsed.view]) || parsed.view;
+      const msg = tStr('openedView', localizedView);
       showToast(msg, 'info');
       speak(msg);
     } else if (parsed.intent === 'add_ingredient' && parsed.items?.length) {
@@ -723,7 +783,7 @@ async function handleTranscript(transcript) {
         current_stock: Number(ing.current_stock || 5),
         min_stock: 2.0,
       });
-      const msg = `Added ingredient ${saved.name} (${saved.current_stock} ${saved.unit}).`;
+      const msg = tStr('addedIngredient', saved.name, saved.current_stock, saved.unit);
       showFeedback(msg);
       speak(msg);
       showToast(msg, 'success');
@@ -735,7 +795,7 @@ async function handleTranscript(transcript) {
         ingredient: rec.ingredient,
         qty_per_unit: Number(rec.qty_per_unit),
       });
-      const msg = `Recipe saved: ${rec.food} uses ${rec.qty_per_unit} ${rec.ingredient}.`;
+      const msg = tStr('recipeSaved', rec.food, rec.qty_per_unit, rec.ingredient);
       showFeedback(msg);
       speak(msg);
       showToast(msg, 'success');
@@ -745,16 +805,17 @@ async function handleTranscript(transcript) {
       if (sItem.type === 'target') {
         await api('POST', '/api/setup', { daily_target: sItem.daily_target });
         await loadSetup();
-        const msg = `Daily target updated to ₹${sItem.daily_target}.`;
+        const msg = tStr('targetUpdated', sItem.daily_target);
         showFeedback(msg);
         speak(msg);
         showToast(msg, 'success');
       } else if (sItem.type === 'menu') {
         await api('POST', '/api/menu', { name: sItem.name, price: sItem.price });
-        const msg = `Added ${sItem.name} at ₹${sItem.price} to menu.`;
+        const msg = tStr('menuAdded', sItem.name, sItem.price);
         showFeedback(msg);
         speak(msg);
         showToast(msg, 'success');
+        if (state.currentView === 'settings') await loadSettings();
       }
     } else if (parsed.intent === 'query') {
       const msg = parsed.response_text || 'Check today summary.';
@@ -763,6 +824,7 @@ async function handleTranscript(transcript) {
     } else {
       const helpMsg = tStr('notUnderstood');
       showFeedback(helpMsg);
+      speak(helpMsg);
       showToast('Could not parse command', 'info');
     }
   } catch (_) {

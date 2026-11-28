@@ -81,8 +81,9 @@ def _normalize_number_words(text: str) -> str:
     for k, v in trans.items():
         text = text.replace(k, v)
 
-    # Separate punctuation and attached numbers like "5chai" -> "5 chai"
-    text = re.sub(r"[.,!?।]+", " ", text)
+    # Separate punctuation (preserving decimal points like 0.01) and attached numbers like "5chai" -> "5 chai"
+    text = re.sub(r"[,!?।]+", " ", text)
+    text = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", text)
     text = re.sub(r"(\d+(?:\.\d+)?)([^\d\s.,]+)", r"\1 \2", text)
     text = re.sub(r"([^\d\s.,]+)(\d+(?:\.\d+)?)", r"\1 \2", text)
 
@@ -126,36 +127,65 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
     # 1. Navigation commands (only when no quantities/numbers are present)
     if not re.search(r"\d", text):
         nav_map = {
-            "dashboard": ["dashboard", "home", "முகப்பு", "ಡ್ಯಾಶ್", "डॉशबोर्ड", "होम"],
-            "billing": ["billing", "bill counter", "பில்லிங்", "ಬಿಲ್ಲಿಂಗ್", "बिलिंग"],
-            "expenses": ["expenses", "expense", "history", "transactions", "செலவு", "ಖರ್ಚು", "खर्च"],
-            "inventory": ["inventory", "stock", "சரக்கு", "ದಾಸ್ತಾನು", "स्टॉक"],
-            "insights": ["insights", "procurement", "buying plan", "ஆலோசனை", "ಸಲಹೆ"],
-            "reports": ["reports", "report", "அறிக்கை", "ವರದಿ", "रिपोर्ट"],
-            "assistant": ["advisor", "assistant", "ai", "ஆலோசகர்", "ಸಲಹೆಗಾರ"],
-            "settings": ["settings", "menu settings", "அமைப்புகள்", "ಸೆಟ್ಟಿಂಗ್", "सेटिंग"],
+            "dashboard": ["dashboard", "home", "मुख्य", "होम", "डैशबोर्ड", "முகப்பு", "ಡ್ಯಾಶ್", "డాష్", "డ్యాష్", "ড্যাশবোর্ড", "হোম", "डॅशबोर्ड"],
+            "billing": ["billing", "bill counter", "बिलिंग", "பில்லிங்", "ಬಿಲ್ಲಿಂಗ್", "బిల్లింగ్", "বিলিং", "बिल"],
+            "expenses": ["expenses", "expense", "history", "transactions", "खर्च", "हिसाब", "செலவு", "வரலாறு", "ಖರ್ಚು", "ಇತಿಹಾಸ", "ఖర్చు", "చరిత్ర", "খরচ", "ইতিহাস", "इतिहास"],
+            "inventory": ["inventory", "stock", "स्टॉक", "सामान", "சரக்கு", "இருப்பு", "ದಾಸ್ತಾನು", "స్టాక్", "ইনভেন্টরি", "স্টক", "साठा"],
+            "insights": ["insights", "procurement", "buying plan", "खरीद", "सुझाव", "ஆலோசனை", "கொள்முதல்", "ಸಲಹೆ", "ಖರೀದಿ", "సలహా", "కొనుగోలు", "পরামর্শ", "কেনাকাটা", "सल्ला", "खरेदी"],
+            "reports": ["reports", "report", "रिपोर्ट", "அறிக்கை", "ವರದಿ", "నివేదిక", "রিপোর্ট", "अहवाल"],
+            "assistant": ["advisor", "assistant", "ai", "सलाहकार", "ஆலோசகர்", "ಸಲಹೆಗಾರ", "సలహాదారు", "উপদেষ্টা", "सल्लागार"],
+            "settings": ["settings", "menu settings", "सेटिंग", "அமைப்புகள்", "ಸೆಟ್ಟಿಂಗ್", "సెట్టింగ్స్", "সেটিংস", "सेटिंग्ज"],
         }
-        if any(p in text for p in ["open ", "go to ", "show ", "switch ", "திற", "ತೆರೆ", "खोलो", "दिखाओ"]) or len(text.split()) <= 2:
+        open_verbs = [
+            "open ", "go to ", "show ", "switch ", "खोलो", "दिखाओ", "जाओ", "बदलो",
+            "திற", "காட்டு", "போ", "ತೆರೆ", "ತೋರಿಸು", "ಹೋಗು",
+            "తెరువు", "చూపించు", "వెళ్ళు", "খোলো", "দেখাও", "যাও", "उघडा", "दाखवा", "जा",
+        ]
+        if any(p in text for p in open_verbs) or len(text.split()) <= 2:
             for view_name, kws in nav_map.items():
                 if any(kw in text for kw in kws):
                     return {"intent": "navigate", "view": view_name, "items": [], "source": "fallback"}
 
-    # 2. Add Ingredient by voice: "add ingredient ginger 3 kg"
-    if "ingredient" in text:
-        m = re.search(r"(?:add|new)?\s*ingredient\s+([a-zA-Z_]+)\s+(\d+(?:\.\d+)?)\s*(kg|litre|liter|piece|l)?", text)
-        if m:
-            unit = m.group(3) or "kg"
-            if unit in ("l", "liter"):
-                unit = "litre"
+    def _norm_unit(u: Optional[str]) -> str:
+        if not u:
+            return "kg"
+        u = u.lower().strip()
+        if u in ("l", "liter", "litre", "लीटर", "लिटर", "லிட்டர்", "ಲೀಟರ್", "లీటర్", "লিটার"):
+            return "litre"
+        if u in ("piece", "pcs", "pc", "पीस", "நபர்", "பீஸ்", "ಪೀಸ್", "పీస్", "পিস", "नग"):
+            return "piece"
+        return "kg"
+
+    # 2. Add Ingredient by voice in all 7 languages:
+    # e.g. "add ingredient ginger 3 kg", "समान जोड़ो अदरक 3 किलो", "பொருள் சேர் இஞ்சி 3 கிலோ"
+    ing_kws = ["ingredient", "सामान", "सामग्री", "பொருள்", "ಪದಾರ್ಥ", "పదార్థం", "উপাদান", "साहित्य"]
+    if any(k in text for k in ing_kws) and re.search(r"\d", text):
+        m = re.search(
+            r"(?:add|new|जोड़ो|डालो|சேர்|ಸೇರಿಸು|జోడించు|যোগ|जोडा)?\s*(?:" + "|".join(ing_kws) + r")\s+(?:add|जोड़ो|சேர்|ಸೇರಿಸು|జోడించు|যোগ|जोडा)?\s*([^\d\s]+)\s+(\d+(?:\.\d+)?)\s*([^\d\s]+)?",
+            text,
+        )
+        if not m:
+            # Also support "<word> <num> <unit> ingredient"
+            m2 = re.search(r"([^\d\s]+)\s+(\d+(?:\.\d+)?)\s*([^\d\s]+)?", re.sub("|".join(ing_kws), "", text).strip())
+            if m2:
+                return {
+                    "intent": "add_ingredient",
+                    "items": [{"name": m2.group(1), "current_stock": float(m2.group(2)), "unit": _norm_unit(m2.group(3))}],
+                    "source": "fallback",
+                }
+        else:
             return {
                 "intent": "add_ingredient",
-                "items": [{"name": m.group(1), "current_stock": float(m.group(2)), "unit": unit}],
+                "items": [{"name": m.group(1), "current_stock": float(m.group(2)), "unit": _norm_unit(m.group(3))}],
                 "source": "fallback",
             }
 
-    # 3. Add Recipe by voice: "add recipe chai jaggery 0.02"
-    if "recipe" in text:
-        m = re.search(r"(?:add|link)?\s*recipe\s+([a-zA-Z_]+)\s+([a-zA-Z_]+)\s+(\d+(?:\.\d+)?)", text)
+    # 3. Add Recipe by voice in all 7 languages:
+    # e.g. "add recipe chai jaggery 0.02", "रेसिपी जोड़ो चाय अदरक 0.01"
+    rec_kws = ["recipe", "रेसिपी", "सெய்முறை", "ಪಾಕವಿಧಾನ", "వంటకం", "রেসিপি", "पाककृती"]
+    if any(k in text for k in rec_kws) and re.search(r"\d", text):
+        cleaned_rec = re.sub("|".join(rec_kws + ["add", "link", "जोड़ो", "சேர்", "ಸೇರಿಸು", "జోడించు", "যোগ", "जोडा"]), " ", text)
+        m = re.search(r"([^\d\s]+)\s+([^\d\s]+)\s+(\d+(?:\.\d+)?)", cleaned_rec.strip())
         if m:
             return {
                 "intent": "add_recipe",
@@ -170,16 +200,26 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "கணக்கு", "லாபம்", "இன்றைய",
         "ಲೆಕ್ಕ", "ಲಾಭ", "ಇಂದಿನ",
         "లెక్క", "లాభం", "ఈ రోజు",
+        "হিসাব", "লাভ", "আজকের",
+        "हिशोब", "नफा", "आजचा",
+        "हिसाब", "मुनाफा", "आज का",
     ]
     expense_keywords = [
         "kharida", "kharid", "liya", "liye", "mila", "mile",
         "bought", "cost", "expense", "kharcha", "doodh", "milk",
         "sugar", "cheeni", "oil", "tel", "maida", "potato", "aloo",
         "besan", "tea_leaves", "chai patti", "patti", "lemon", "nimbu",
+        "दूध", "चीनी", "तेल", "मैदा", "आलू", "बेसन", "खरीदा",
+        "பால்", "சர்க்கரை", "எண்ணெய்", "வாங்கினேன்", "செலவு",
+        "ಹಾಲು", "ಸಕ್ಕರೆ", "ಎಣ್ಣೆ", "ಖರೀದಿ", "ಖರ್ಚು",
+        "పాలు", "చక్కెర", "నూనె", "కొన్నాను", "ఖర్చు",
+        "দুধ", "চিনি", "তেল", "কিনলাম", "খরচ",
+        "दूध", "साखर", "तेल", "खरेदी", "खर्च",
     ]
 
-    # Check if it's a voice setup command (e.g., "target 3000" or "add poha 25")
-    if "target" in text and re.search(r"\d+", text):
+    # Check if it's a voice setup command (target or new menu item) in any language
+    target_kws = ["target", "लक्ष्य", "टारगेट", "இலக்கு", "ಗುರಿ", "లక్ష్యం", "লক্ষ্য"]
+    if any(k in text for k in target_kws) and re.search(r"\d+", text):
         nums = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)]
         return {
             "intent": "setup",
@@ -187,25 +227,35 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
             "query_text": "",
             "source": "fallback",
         }
-    if text.startswith("add ") and re.search(r"\d+", text):
-        m = re.match(r"add\s+([a-zA-Z_\s]+?)\s+(\d+(?:\.\d+)?)", text)
+    menu_add_triggers = [
+        "add menu", "new item", "menu add", "मेनू", "नया आइटम", "जोड़ो",
+        "புதிய ஐட்டம்", "மெனு", "சேர்", "ಹೊಸ ಐಟಂ", "ಮೆನು", "ಸೇರಿಸು",
+        "కొత్త ఐటెమ్", "మెనూ", "జోడించు", "নতুন আইটেম", "মেনু", "যোগ",
+        "नवीन आयटम", "मेनू", "जोडा",
+    ]
+    if (text.startswith("add ") or any(t in text for t in menu_add_triggers)) and re.search(r"\d+", text):
+        cleaned_menu = re.sub("|".join(re.escape(t) for t in menu_add_triggers + ["add", "item", "price", "rs", "rupye", "रुपये", "ரூபாய்", "ರೂಪಾಯಿ", "రూపాయలు", "টাকা", "रुपये"]), " ", text)
+        m = re.search(r"([^\d]+?)\s+(\d+(?:\.\d+)?)", cleaned_menu.strip())
         if m:
-            return {
-                "intent": "setup",
-                "items": [{"type": "menu", "name": m.group(1).strip().replace(" ", "_"), "price": float(m.group(2))}],
-                "query_text": "",
-                "source": "fallback",
-            }
+            name_clean = re.sub(r"\s+", "_", m.group(1).strip())
+            if name_clean:
+                return {
+                    "intent": "setup",
+                    "items": [{"type": "menu", "name": name_clean, "price": float(m.group(2))}],
+                    "query_text": "",
+                    "source": "fallback",
+                }
 
-    # Check if it's a restock command
-    if "restock" in text or "stock add" in text or "bharo" in text:
+    # Check if it's a restock command in any language
+    restock_triggers = ["restock", "stock add", "bharo", "स्टॉक भरो", "இருப்பு சேர்", "ದಾಸ್ತಾನು ಸೇರಿಸು", "స్టాక్", "স্টক যোগ", "साठा भरा"]
+    if any(t in text for t in restock_triggers):
         known_ings = {
-            "doodh": "milk", "milk": "milk", "பால்": "milk",
-            "cheeni": "sugar", "sugar": "sugar",
-            "tel": "oil", "oil": "oil",
-            "maida": "maida",
-            "aloo": "potatoes", "potato": "potatoes", "potatoes": "potatoes",
-            "besan": "besan",
+            "doodh": "milk", "milk": "milk", "दूध": "milk", "பால்": "milk", "ಹಾಲು": "milk", "పాలు": "milk", "দুধ": "milk",
+            "cheeni": "sugar", "sugar": "sugar", "चीनी": "sugar", "साखर": "sugar", "சர்க்கரை": "sugar", "ಸಕ್ಕರೆ": "sugar", "చక్కెర": "sugar", "চিনি": "sugar",
+            "tel": "oil", "oil": "oil", "तेल": "oil", "எண்ணெய்": "oil", "ಎಣ್ಣೆ": "oil", "నూనె": "oil", "তেল": "oil",
+            "maida": "maida", "मैदा": "maida",
+            "aloo": "potatoes", "potato": "potatoes", "potatoes": "potatoes", "आलू": "potatoes",
+            "besan": "besan", "बेसन": "besan",
             "patti": "tea_leaves", "tea": "tea_leaves",
             "nimbu": "lemons", "lemon": "lemons", "lemons": "lemons",
             "coffee": "coffee_powder",
@@ -237,21 +287,24 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
     is_expense = any(kw in expense_text for kw in expense_keywords)
     if is_expense and not any(w in text for w in ["becha", "bika", "sold", "bill"]):
         known_ingredients = {
-            "doodh": ("milk", "litre", 60),
-            "milk": ("milk", "litre", 60),
-            "cheeni": ("sugar", "kg", 45),
-            "sugar": ("sugar", "kg", 45),
-            "tel": ("oil", "litre", 140),
-            "oil": ("oil", "litre", 140),
-            "maida": ("maida", "kg", 42),
-            "aloo": ("potatoes", "kg", 30),
-            "potato": ("potatoes", "kg", 30),
-            "potatoes": ("potatoes", "kg", 30),
-            "besan": ("besan", "kg", 80),
-            "patti": ("tea_leaves", "kg", 320),
-            "tea": ("tea_leaves", "kg", 320),
-            "nimbu": ("lemons", "piece", 5),
-            "lemon": ("lemons", "piece", 5),
+            "doodh": ("milk", "litre", 60), "milk": ("milk", "litre", 60),
+            "दूध": ("milk", "litre", 60), "பால்": ("milk", "litre", 60),
+            "ಹಾಲು": ("milk", "litre", 60), "పాలు": ("milk", "litre", 60),
+            "দুধ": ("milk", "litre", 60),
+            "cheeni": ("sugar", "kg", 45), "sugar": ("sugar", "kg", 45),
+            "चीनी": ("sugar", "kg", 45), "साखर": ("sugar", "kg", 45),
+            "சர்க்கரை": ("sugar", "kg", 45), "ಸಕ್ಕರೆ": ("sugar", "kg", 45),
+            "చక్కెర": ("sugar", "kg", 45), "চিনি": ("sugar", "kg", 45),
+            "tel": ("oil", "litre", 140), "oil": ("oil", "litre", 140),
+            "तेल": ("oil", "litre", 140), "எண்ணெய்": ("oil", "litre", 140),
+            "ಎಣ್ಣೆ": ("oil", "litre", 140), "నూనె": ("oil", "litre", 140),
+            "তেল": ("oil", "litre", 140),
+            "maida": ("maida", "kg", 42), "मैदा": ("maida", "kg", 42),
+            "aloo": ("potatoes", "kg", 30), "potato": ("potatoes", "kg", 30),
+            "potatoes": ("potatoes", "kg", 30), "आलू": ("potatoes", "kg", 30),
+            "besan": ("besan", "kg", 80), "बेसन": ("besan", "kg", 80),
+            "patti": ("tea_leaves", "kg", 320), "tea": ("tea_leaves", "kg", 320),
+            "nimbu": ("lemons", "piece", 5), "lemon": ("lemons", "piece", 5),
             "coffee": ("coffee_powder", "kg", 450),
         }
         items = []
@@ -289,47 +342,54 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
 
     # Comprehensive aliases for street food items in all supported languages + slang
     aliases: dict[str, str] = {
-        # English variants / common misspellings
+        # English variants / common misspellings / local street slang
         "tea": "chai", "teas": "chai", "chay": "chai", "chaay": "chai", "chaha": "chai",
         "cha": "chai", "cutting chai": "chai", "cutting": "chai", "chai tea": "chai",
+        "kadak": "chai", "kadak chai": "chai", "garam chai": "chai", "masala tea": "chai",
         "coffee": "coffee", "coffees": "coffee", "kaapi": "coffee", "kapi": "coffee", "kofi": "coffee",
-        "cappuccino": "coffee", "cofee": "coffee",
+        "cappuccino": "coffee", "cofee": "coffee", "filter coffee": "coffee", "bru": "coffee",
         "samosa": "samosa", "samosas": "samosa", "samose": "samosa", "samosay": "samosa",
-        "samoshe": "samosa", "somosa": "samosa",
+        "samoshe": "samosa", "somosa": "samosa", "singara": "samosa", "shingara": "samosa",
         "bajji": "bajji", "bhajji": "bajji", "bhaji": "bajji", "bajiya": "bajji",
         "bhajiya": "bajji", "pakora": "bajji", "pakoda": "bajji", "pakode": "bajji",
+        "pakodi": "bajji", "bonda": "bajji", "mirchi bajji": "bajji",
         "vada": "vada", "vadas": "vada", "vade": "vada", "wade": "vada", "bada": "vada",
-        "medu vada": "vada", "meduvada": "vada",
+        "medu vada": "vada", "meduvada": "vada", "batata vada": "vada", "garelu": "vada", "bora": "vada",
         "soda": "lemon_soda", "lemon soda": "lemon_soda", "lemon_soda": "lemon_soda",
         "leamon": "lemon_soda", "leamon soda": "lemon_soda", "nimbu soda": "lemon_soda",
         "nimbu pani": "lemon_soda", "nimbu": "lemon_soda", "lemonade": "lemon_soda",
         "lime soda": "lemon_soda", "lime": "lemon_soda", "shikanji": "lemon_soda",
+        "goli soda": "lemon_soda", "sarbath": "lemon_soda", "sharbath": "lemon_soda",
         # Hindi
-        "चाय": "chai", "चाए": "chai", "चाई": "chai", "कॉफी": "coffee", "कॉफ़ी": "coffee",
+        "चाय": "chai", "चाए": "chai", "चाई": "chai", "कड़क चाय": "chai", "कटिंग": "chai",
+        "कॉफी": "coffee", "कॉफ़ी": "coffee",
         "समोसा": "samosa", "समोसे": "samosa", "भज्जी": "bajji", "भजिया": "bajji",
-        "पकोड़ा": "bajji", "वड़ा": "vada", "वडा": "vada", "वड़े": "vada", "बड़ा": "vada", "नींबू": "lemon_soda",
-        "नींबू पानी": "lemon_soda", "नींबू सोडा": "lemon_soda", "सोडा": "lemon_soda",
+        "पकोड़ा": "bajji", "पकोड़े": "bajji", "वड़ा": "vada", "वडा": "vada", "वड़े": "vada", "बड़ा": "vada",
+        "नींबू": "lemon_soda", "नींबू पानी": "lemon_soda", "नींबू सोडा": "lemon_soda", "सोडा": "lemon_soda", "शिकंजी": "lemon_soda",
         # Tamil
-        "டீ": "chai", "தேநீர்": "chai", "சாய்": "chai", "காபி": "coffee", "காஃபி": "coffee",
-        "சமோசா": "samosa", "பஜ்ஜி": "bajji", "வடை": "vada", "வடா": "vada",
+        "டீ": "chai", "தேநீர்": "chai", "சாய்": "chai", "சுடு டீ": "chai",
+        "காபி": "coffee", "காஃபி": "coffee", "பில்டர் காபி": "coffee",
+        "சமோசா": "samosa", "பஜ்ஜி": "bajji", "போண்டா": "bajji", "வடை": "vada", "வடா": "vada",
         "எலுமிச்சை சோடா": "lemon_soda", "லெமன் சோடா": "lemon_soda", "சோடா": "lemon_soda",
-        "எலுமிச்சை": "lemon_soda",
+        "கோலி சோடா": "lemon_soda", "சர்பத்": "lemon_soda", "எலுமிச்சை": "lemon_soda",
         # Kannada
-        "ಚಹಾ": "chai", "ಟೀ": "chai", "ಚಾಯ್": "chai", "ಕಾಫಿ": "coffee", "ಕಾಫೀ": "coffee",
-        "ಸಮೋಸಾ": "samosa", "ಬಜ್ಜಿ": "bajji", "ವಡೆ": "vada", "ವಡಾ": "vada",
-        "ನಿಂಬೆ ಸೋಡಾ": "lemon_soda", "ನಿಂಬೆ": "lemon_soda", "ಸೋಡಾ": "lemon_soda",
+        "ಚಹಾ": "chai", "ಟೀ": "chai", "ಚಾಯ್": "chai", "ಕಾಫಿ": "coffee", "ಕಾಫೀ": "coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ": "coffee",
+        "ಸಮೋಸಾ": "samosa", "ಸಮೋಸೆ": "samosa", "ಬಜ್ಜಿ": "bajji", "ಬೋಂಡಾ": "bajji", "ಪಕೋಡಾ": "bajji",
+        "ವಡೆ": "vada", "ವಡಾ": "vada", "ಮೆದು ವಡೆ": "vada",
+        "ನಿಂಬೆ ಸೋಡಾ": "lemon_soda", "ನಿಂಬೆ": "lemon_soda", "ಸೋಡಾ": "lemon_soda", "ಪಾನಕ": "lemon_soda",
         # Telugu
         "టీ": "chai", "చాయ్": "chai", "కాఫీ": "coffee", "సమోసా": "samosa",
-        "బజ్జీ": "bajji", "వడ": "vada", "వడా": "vada",
-        "నిమ్మ సోడా": "lemon_soda", "నిమ్మ": "lemon_soda", "సోడా": "lemon_soda",
+        "బజ్జీ": "bajji", "పకోడీ": "bajji", "వడ": "vada", "వడా": "vada", "గారె": "vada",
+        "నిమ్మ సోడా": "lemon_soda", "నిమ్మ": "lemon_soda", "సోడా": "lemon_soda", "నిమ్మరసం": "lemon_soda",
         # Bengali
-        "চা": "chai", "চায়": "chai", "কফি": "coffee", "সমোসা": "samosa",
-        "সিঙ্গারা": "samosa", "বড়া": "vada", "পকোড়া": "bajji",
-        "লেবু সোডা": "lemon_soda", "লেবু": "lemon_soda", "সোডা": "lemon_soda",
+        "চা": "chai", "চায়": "chai", "লাল চা": "chai", "দুধ চা": "chai",
+        "কফি": "coffee", "সমোসা": "samosa", "সিঙ্গারা": "samosa", "সিঙাড়া": "samosa",
+        "বড়া": "vada", "পকোড়া": "bajji", "ভাজা": "bajji",
+        "লেবু সোডা": "lemon_soda", "লেবু": "lemon_soda", "সোডা": "lemon_soda", "শরবত": "lemon_soda",
         # Marathi
-        "चहा": "chai", "कॉफी": "coffee", "समोसा": "samosa",
-        "भजी": "bajji", "वडा": "vada", "बटाटा वडा": "vada",
-        "लिंबू सोडा": "lemon_soda", "लिंबू": "lemon_soda", "सोडा": "lemon_soda",
+        "चहा": "chai", "कटिंग चहा": "chai", "कॉफी": "coffee", "समोसा": "samosa",
+        "भजी": "bajji", "कांदा भजी": "bajji", "वडा": "vada", "बटाटा वडा": "vada",
+        "लिंबू सोडा": "lemon_soda", "लिंबू": "lemon_soda", "सोडा": "lemon_soda", "सरबत": "lemon_soda",
     }
 
     def _match_menu_item(word: str) -> Optional[dict]:
