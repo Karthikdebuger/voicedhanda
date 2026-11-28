@@ -45,12 +45,65 @@ def get_upcoming_festivals(days: int = 7) -> list[dict]:
     return upcoming
 
 
+def _normalize_number_words(text: str) -> str:
+    """Convert common English/Hindi/Tamil/Kannada spoken number words into digits."""
+    word_map = {
+        "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+        "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+        "ek": "1", "do": "2", "teen": "3", "char": "4", "paanch": "5", "panch": "5",
+        "onnu": "1", "rendu": "2", "moonu": "3", "naalu": "4", "anju": "5",
+        "ondu": "1", "eradu": "2", "mooru": "3", "nalku": "4", "aidu": "5",
+    }
+    words = text.split()
+    return " ".join(word_map.get(w, w) for w in words)
+
+
 def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
     """
     Deterministic keyword/regex fallback parser when GEMINI_API_KEY is not set.
-    Handles Hindi, Hinglish, and English billing, expense, and query phrases.
+    Handles navigation, setup, ingredient/recipe creation, restock, billing, expense, and query.
     """
-    text = transcript.lower().strip()
+    text = _normalize_number_words(transcript.lower().strip())
+
+    # 1. Navigation commands (only when no quantities/numbers are present)
+    if not re.search(r"\d", text):
+        nav_map = {
+            "dashboard": ["dashboard", "home", "முகப்பு", "ಡ್ಯಾಶ್", "डॉशबोर्ड", "होम"],
+            "billing": ["billing", "bill counter", "பில்லிங்", "ಬಿಲ್ಲಿಂಗ್", "बिलिंग"],
+            "expenses": ["expenses", "expense", "history", "transactions", "செலவு", "ಖರ್ಚು", "खर्च"],
+            "inventory": ["inventory", "stock", "சரக்கு", "ದಾಸ್ತಾನು", "स्टॉक"],
+            "insights": ["insights", "procurement", "buying plan", "ஆலோசனை", "ಸಲಹೆ"],
+            "reports": ["reports", "report", "அறிக்கை", "ವರದಿ", "रिपोर्ट"],
+            "assistant": ["advisor", "assistant", "ai", "ஆலோசகர்", "ಸಲಹೆಗಾರ"],
+            "settings": ["settings", "menu settings", "அமைப்புகள்", "ಸೆಟ್ಟಿಂಗ್", "सेटिंग"],
+        }
+        if any(p in text for p in ["open ", "go to ", "show ", "switch ", "திற", "ತೆರೆ", "खोलो", "दिखाओ"]) or len(text.split()) <= 2:
+            for view_name, kws in nav_map.items():
+                if any(kw in text for kw in kws):
+                    return {"intent": "navigate", "view": view_name, "items": [], "source": "fallback"}
+
+    # 2. Add Ingredient by voice: "add ingredient ginger 3 kg"
+    if "ingredient" in text:
+        m = re.search(r"(?:add|new)?\s*ingredient\s+([a-zA-Z_]+)\s+(\d+(?:\.\d+)?)\s*(kg|litre|liter|piece|l)?", text)
+        if m:
+            unit = m.group(3) or "kg"
+            if unit in ("l", "liter"):
+                unit = "litre"
+            return {
+                "intent": "add_ingredient",
+                "items": [{"name": m.group(1), "current_stock": float(m.group(2)), "unit": unit}],
+                "source": "fallback",
+            }
+
+    # 3. Add Recipe by voice: "add recipe chai jaggery 0.02"
+    if "recipe" in text:
+        m = re.search(r"(?:add|link)?\s*recipe\s+([a-zA-Z_]+)\s+([a-zA-Z_]+)\s+(\d+(?:\.\d+)?)", text)
+        if m:
+            return {
+                "intent": "add_recipe",
+                "items": [{"food": m.group(1), "ingredient": m.group(2), "qty_per_unit": float(m.group(3))}],
+                "source": "fallback",
+            }
 
     query_keywords = [
         "hisaab", "hisab", "profit", "kamaya", "kitna", "bata",

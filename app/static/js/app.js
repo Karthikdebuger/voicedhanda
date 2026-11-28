@@ -698,6 +698,36 @@ async function handleTranscript(transcript) {
       speak(msg);
       showToast(msg, 'success');
       await refreshGlobalBadges();
+    } else if (parsed.intent === 'navigate' && parsed.view) {
+      switchView(parsed.view);
+      const msg = `Opened ${parsed.view}.`;
+      showToast(msg, 'info');
+      speak(msg);
+    } else if (parsed.intent === 'add_ingredient' && parsed.items?.length) {
+      const ing = parsed.items[0];
+      const saved = await api('POST', '/api/ingredients', {
+        name: ing.name,
+        unit: ing.unit || 'kg',
+        current_stock: Number(ing.current_stock || 5),
+        min_stock: 2.0,
+      });
+      const msg = `Added ingredient ${saved.name} (${saved.current_stock} ${saved.unit}).`;
+      showFeedback(msg);
+      speak(msg);
+      showToast(msg, 'success');
+      if (state.currentView === 'inventory') await loadInventory();
+    } else if (parsed.intent === 'add_recipe' && parsed.items?.length) {
+      const rec = parsed.items[0];
+      await api('POST', '/api/recipes', {
+        food: rec.food,
+        ingredient: rec.ingredient,
+        qty_per_unit: Number(rec.qty_per_unit),
+      });
+      const msg = `Recipe saved: ${rec.food} uses ${rec.qty_per_unit} ${rec.ingredient}.`;
+      showFeedback(msg);
+      speak(msg);
+      showToast(msg, 'success');
+      if (state.currentView === 'inventory') await loadInventory();
     } else if (parsed.intent === 'setup' && parsed.items?.length) {
       const sItem = parsed.items[0];
       if (sItem.type === 'target') {
@@ -1199,8 +1229,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     showToast(`Language updated to ${e.target.value}`, 'success');
   });
 
-  // Billing controls
+  // Billing controls + Global Topbar Mic
   document.getElementById('mic-button').addEventListener('click', toggleRecording);
+  document.getElementById('topbar-mic-btn').addEventListener('click', toggleRecording);
   document.getElementById('btn-handsfree').addEventListener('click', toggleHandsFree);
   document.getElementById('btn-confirm-bill').addEventListener('click', confirmPendingBill);
   document.getElementById('btn-cancel-bill').addEventListener('click', cancelPendingBill);
