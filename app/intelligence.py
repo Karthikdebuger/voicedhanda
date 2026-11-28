@@ -65,16 +65,52 @@ def get_upcoming_festivals(days: int = 7) -> list[dict]:
 
 
 def _normalize_number_words(text: str) -> str:
-    """Convert common English/Hindi/Tamil/Kannada/Telugu/Bengali/Marathi spoken number words into digits."""
+    """Convert Unicode digits and English/Hindi/Tamil/Kannada/Telugu/Bengali/Marathi spoken number words into ASCII digits."""
+    # Convert Unicode digits (Devanagari, Tamil, Kannada, Telugu, Bengali) to ASCII 0-9
+    unicode_digit_ranges = [
+        0x0966,  # Devanagari ०-९
+        0x0BE6,  # Tamil ௦-௯
+        0x0CE6,  # Kannada ೦-೯
+        0x0C66,  # Telugu ౦-౯
+        0x09E6,  # Bengali ০-৯
+    ]
+    trans = {}
+    for base in unicode_digit_ranges:
+        for d in range(10):
+            trans[chr(base + d)] = str(d)
+    for k, v in trans.items():
+        text = text.replace(k, v)
+
+    # Separate punctuation and attached numbers like "5chai" -> "5 chai"
+    text = re.sub(r"[.,!?।]+", " ", text)
+    text = re.sub(r"(\d+(?:\.\d+)?)([^\d\s.,]+)", r"\1 \2", text)
+    text = re.sub(r"([^\d\s.,]+)(\d+(?:\.\d+)?)", r"\1 \2", text)
+
     word_map = {
+        # English
         "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
         "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+        # Hindi / Marathi Romanized + Devanagari
         "ek": "1", "do": "2", "teen": "3", "char": "4", "paanch": "5", "panch": "5",
         "chhah": "6", "saat": "7", "aath": "8", "nau": "9", "das": "10",
+        "don": "2", "pach": "5",
+        "एक": "1", "दो": "2", "तीन": "3", "चार": "4", "पांच": "5", "पाँच": "5",
+        "छह": "6", "सात": "7", "आठ": "8", "नौ": "9", "दस": "10", "दोन": "2", "पाच": "5",
+        # Tamil Romanized + Script
         "onnu": "1", "rendu": "2", "moonu": "3", "naalu": "4", "anju": "5",
+        "ஒன்று": "1", "இரண்டு": "2", "மூன்று": "3", "நான்கு": "4", "ஐந்து": "5",
+        "ஆறு": "6", "ஏழு": "7", "எட்டு": "8", "ஒன்பது": "9", "பத்து": "10",
+        # Kannada Romanized + Script
         "ondu": "1", "eradu": "2", "mooru": "3", "nalku": "4", "aidu": "5",
+        "ಒಂದು": "1", "ಎರಡು": "2", "ಮೂರು": "3", "ನಾಲ್ಕು": "4", "ಐದು": "5",
+        "ಆರು": "6", "ಏಳು": "7", "ಎಂಟು": "8", "ಒಂಬತ್ತು": "9", "ಹತ್ತು": "10",
+        # Telugu Romanized + Script
         "okati": "1", "moodu": "3", "naalugu": "4",
-        "dui": "2", "tin": "3", "don": "2", "pach": "5",
+        "ఒకటి": "1", "రెండు": "2", "మూడు": "3", "నాలుగు": "4", "అయిదు": "5", "ఐదు": "5",
+        # Bengali Romanized + Script
+        "dui": "2", "tin": "3",
+        "এক": "1", "দুই": "2", "তিন": "3", "চার": "4", "পাঁচ": "5",
+        "ছয়": "6", "সাত": "7", "আট": "8", "নয়": "9", "দশ": "10",
     }
     words = text.split()
     return " ".join(word_map.get(w, w) for w in words)
@@ -269,31 +305,31 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "nimbu pani": "lemon_soda", "nimbu": "lemon_soda", "lemonade": "lemon_soda",
         "lime soda": "lemon_soda", "lime": "lemon_soda", "shikanji": "lemon_soda",
         # Hindi
-        "चाय": "chai", "चाए": "chai", "कॉफी": "coffee", "कॉफ़ी": "coffee",
+        "चाय": "chai", "चाए": "chai", "चाई": "chai", "कॉफी": "coffee", "कॉफ़ी": "coffee",
         "समोसा": "samosa", "समोसे": "samosa", "भज्जी": "bajji", "भजिया": "bajji",
-        "पकोड़ा": "bajji", "वड़ा": "vada", "वडा": "vada", "नींबू": "lemon_soda",
-        "नींबू पानी": "lemon_soda", "नींबू सोडा": "lemon_soda",
+        "पकोड़ा": "bajji", "वड़ा": "vada", "वडा": "vada", "वड़े": "vada", "बड़ा": "vada", "नींबू": "lemon_soda",
+        "नींबू पानी": "lemon_soda", "नींबू सोडा": "lemon_soda", "सोडा": "lemon_soda",
         # Tamil
-        "டீ": "chai", "தேநீர்": "chai", "காபி": "coffee", "காஃபி": "coffee",
+        "டீ": "chai", "தேநீர்": "chai", "சாய்": "chai", "காபி": "coffee", "காஃபி": "coffee",
         "சமோசா": "samosa", "பஜ்ஜி": "bajji", "வடை": "vada", "வடா": "vada",
-        "எலுமிச்சை சோடா": "lemon_soda", "லெமன் சோடா": "lemon_soda",
+        "எலுமிச்சை சோடா": "lemon_soda", "லெமன் சோடா": "lemon_soda", "சோடா": "lemon_soda",
         "எலுமிச்சை": "lemon_soda",
         # Kannada
-        "ಚಹಾ": "chai", "ಟೀ": "chai", "ಕಾಫಿ": "coffee", "ಕಾಫೀ": "coffee",
+        "ಚಹಾ": "chai", "ಟೀ": "chai", "ಚಾಯ್": "chai", "ಕಾಫಿ": "coffee", "ಕಾಫೀ": "coffee",
         "ಸಮೋಸಾ": "samosa", "ಬಜ್ಜಿ": "bajji", "ವಡೆ": "vada", "ವಡಾ": "vada",
-        "ನಿಂಬೆ ಸೋಡಾ": "lemon_soda", "ನಿಂಬೆ": "lemon_soda",
+        "ನಿಂಬೆ ಸೋಡಾ": "lemon_soda", "ನಿಂಬೆ": "lemon_soda", "ಸೋಡಾ": "lemon_soda",
         # Telugu
         "టీ": "chai", "చాయ్": "chai", "కాఫీ": "coffee", "సమోసా": "samosa",
         "బజ్జీ": "bajji", "వడ": "vada", "వడా": "vada",
-        "నిమ్మ సోడా": "lemon_soda", "నిమ్మ": "lemon_soda",
+        "నిమ్మ సోడా": "lemon_soda", "నిమ్మ": "lemon_soda", "సోడా": "lemon_soda",
         # Bengali
         "চা": "chai", "চায়": "chai", "কফি": "coffee", "সমোসা": "samosa",
         "সিঙ্গারা": "samosa", "বড়া": "vada", "পকোড়া": "bajji",
-        "লেবু সোডা": "lemon_soda", "লেবু": "lemon_soda",
+        "লেবু সোডা": "lemon_soda", "লেবু": "lemon_soda", "সোডা": "lemon_soda",
         # Marathi
         "चहा": "chai", "कॉफी": "coffee", "समोसा": "samosa",
         "भजी": "bajji", "वडा": "vada", "बटाटा वडा": "vada",
-        "लिंबू सोडा": "lemon_soda", "लिंबू": "lemon_soda",
+        "लिंबू सोडा": "lemon_soda", "लिंबू": "lemon_soda", "सोडा": "lemon_soda",
     }
 
     def _match_menu_item(word: str) -> Optional[dict]:

@@ -383,6 +383,7 @@ function initSpeechRecognition() {
     state.latestTranscript = '';
     state.recordSeconds = 0;
     document.getElementById('mic-button').classList.add('recording');
+    document.getElementById('topbar-mic-btn')?.classList.add('recording');
     document.getElementById('audio-bars').classList.remove('hidden');
     document.getElementById('mic-status').textContent = state.handsFree
       ? tStr('wakeIdle')
@@ -443,6 +444,7 @@ function initSpeechRecognition() {
     if (event.error === 'no-speech' && (state.handsFree || state.userWantsListening)) return;
     state.isRecording = false;
     document.getElementById('mic-button').classList.remove('recording');
+    document.getElementById('topbar-mic-btn')?.classList.remove('recording');
     document.getElementById('audio-bars').classList.add('hidden');
     document.getElementById('mic-timer').textContent = '';
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
@@ -464,6 +466,7 @@ function initSpeechRecognition() {
     state.isRecording = false;
     clearInterval(state.recordInterval);
     document.getElementById('mic-button').classList.remove('recording');
+    document.getElementById('topbar-mic-btn')?.classList.remove('recording');
     document.getElementById('audio-bars').classList.add('hidden');
     document.getElementById('mic-timer').textContent = '';
     if ((state.handsFree || state.userWantsListening) && !state.isSpeaking) {
@@ -563,6 +566,7 @@ async function toggleWisprRecording() {
     state.mediaRecorder = recorder;
     state.isRecording = true;
     document.getElementById('mic-button').classList.add('recording');
+    document.getElementById('topbar-mic-btn')?.classList.add('recording');
     document.getElementById('audio-bars').classList.remove('hidden');
     document.getElementById('mic-status').textContent = 'Listening (Wispr Flow)... Tap to stop';
     recorder.start();
@@ -602,9 +606,12 @@ async function speak(text) {
   state.lastSpokenText = text;
   state.isSpeaking = true;
   const onDone = () => {
+    clearTimeout(state.speakSafetyTimer);
     state.isSpeaking = false;
     if (state.handsFree && !state.isRecording) setTimeout(() => startRecognitionSafe(), 300);
   };
+  clearTimeout(state.speakSafetyTimer);
+  state.speakSafetyTimer = setTimeout(onDone, 10000);
 
   try {
     if (state.currentAudio) {
