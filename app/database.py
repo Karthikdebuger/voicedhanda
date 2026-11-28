@@ -211,6 +211,65 @@ async def get_ingredients(db_path: str = DB_PATH) -> list[dict]:
         return [dict(r) for r in rows]
 
 
+async def add_ingredient(
+    name: str,
+    unit: str = "kg",
+    last_price: float = 0.0,
+    current_stock: float = 5.0,
+    min_stock: float = 2.0,
+    db_path: str = DB_PATH,
+) -> dict:
+    """Add or update an ingredient."""
+    clean_name = name.strip().lower().replace(" ", "_")
+    async with aiosqlite.connect(db_path) as db:
+        db.row_factory = aiosqlite.Row
+        await db.execute(
+            """
+            INSERT INTO ingredients (name, unit, last_price, current_stock, min_stock)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(name) DO UPDATE SET
+                unit = excluded.unit,
+                last_price = CASE WHEN excluded.last_price > 0 THEN excluded.last_price ELSE ingredients.last_price END,
+                current_stock = excluded.current_stock,
+                min_stock = excluded.min_stock
+            """,
+            (clean_name, unit.strip(), float(last_price), float(current_stock), float(min_stock)),
+        )
+        await db.commit()
+        cur = await db.execute("SELECT * FROM ingredients WHERE name = ?", (clean_name,))
+        return dict(await cur.fetchone())
+
+
+async def add_recipe(menu_item_name: str, ingredient_name: str, qty_per_unit: float, db_path: str = DB_PATH) -> dict | None:
+    """Link a menu item to an ingredient with quantity consumed per unit sold."""
+    async with aiosqlite.connect(db_path) as db:
+        db.row_factory = aiosqlite.Row
+        m_cur = await db.execute("SELECT id FROM menu_items WHERE LOWER(name) = ? AND active = 1", (menu_item_name.strip().lower(),))
+        m_row = await m_cur.fetchone()
+        i_cur = await db.execute("SELECT id FROM ingredients WHERE LOWER(name) = ?", (ingredient_name.strip().lower(),))
+        i_row = await i_cur.fetchone()
+        if not m_row or not i_row:
+            return None
+        existing = await (
+            await db.execute(
+                "SELECT id FROM recipes WHERE menu_item_id = ? AND ingredient_id = ?",
+                (m_row["id"], i_row["id"]),
+            )
+        ).fetchone()
+        if existing:
+            await db.execute(
+                "UPDATE recipes SET qty_per_unit = ? WHERE id = ?",
+                (float(qty_per_unit), existing["id"]),
+            )
+        else:
+            await db.execute(
+                "INSERT INTO recipes (menu_item_id, ingredient_id, qty_per_unit) VALUES (?, ?, ?)",
+                (m_row["id"], i_row["id"], float(qty_per_unit)),
+            )
+        await db.commit()
+        return {"food": menu_item_name.strip().lower(), "ingredient": ingredient_name.strip().lower(), "qty_per_unit": float(qty_per_unit)}
+
+
 def _normalize_bill_items(items: list[dict]) -> tuple[list[dict], float]:
     """Compute per-item totals and grand_total deterministically in Python code."""
     normalized = []

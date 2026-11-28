@@ -21,7 +21,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.database import (
+    add_ingredient,
     add_menu_item,
+    add_recipe,
     confirm_bill,
     delete_menu_item,
     delete_transaction,
@@ -114,6 +116,20 @@ class RestockRequest(BaseModel):
 class AssistantRequest(BaseModel):
     question: str
     language: Optional[str] = None
+
+
+class IngredientRequest(BaseModel):
+    name: str
+    unit: str = "kg"
+    last_price: float = 0.0
+    current_stock: float = 5.0
+    min_stock: float = 2.0
+
+
+class RecipeRequest(BaseModel):
+    food: str
+    ingredient: str
+    qty_per_unit: float
 
 
 @app.get("/api/health")
@@ -232,6 +248,27 @@ async def api_prices():
 @app.get("/api/inventory")
 async def api_inventory():
     return await get_today_ingredient_usage()
+
+
+@app.post("/api/ingredients")
+async def api_add_ingredient(payload: IngredientRequest):
+    return await add_ingredient(
+        name=payload.name,
+        unit=payload.unit,
+        last_price=payload.last_price,
+        current_stock=payload.current_stock,
+        min_stock=payload.min_stock,
+    )
+
+
+@app.post("/api/recipes")
+async def api_add_recipe(payload: RecipeRequest):
+    if payload.qty_per_unit <= 0:
+        raise HTTPException(status_code=400, detail="Quantity per unit must be positive")
+    res = await add_recipe(payload.food, payload.ingredient, payload.qty_per_unit)
+    if not res:
+        raise HTTPException(status_code=404, detail="Menu item or ingredient not found")
+    return res
 
 
 @app.post("/api/restock")

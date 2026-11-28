@@ -119,6 +119,54 @@ const UI_STRINGS = {
     micListening: 'Listening... Speak your full sentence (tap to stop)',
     inputPlaceholder: 'Type voice command fallback (e.g. 2 tea, 1 samosa)...', parseBtn: 'Parse',
   },
+  'bn-IN': {
+    billPreview: (t) => `বিল মোট ${t} টাকা। নিশ্চিত করতে Confirm বলুন।`,
+    billSaved: (t) => `বিল সেভ হয়েছে! মোট ₹${t}।`,
+    expenseSaved: (t) => `খরচ সেভ হয়েছে: ₹${t}।`,
+    wakeAck: 'হ্যাঁ বলুন, আমি শুনছি।',
+    wakeIdle: 'Wake word: "Hey Dhanda..." বলুন',
+    placeholder: 'মাইকে ট্যাপ করে "5 চা, 3 সমোসা" বলুন, তারপর "Confirm" বলুন',
+    chip1Label: '+ 5 চা, 3 সমোসা',
+    chip1Phrase: '5 chai aur 3 samosa becha',
+    chip2Label: '+ 2L দুধ ₹65',
+    chip2Phrase: '2 litre doodh 65 rupye kharida',
+    chip3Label: 'আজকের হিসাব?',
+    chip3Phrase: 'today profit summary',
+    notUnderstood: "বুঝতে পারিনি। '5 chai aur 3 samosa' চেষ্টা করুন।",
+    navDashboard: 'ড্যাশবোর্ড', navBilling: 'ভয়েস বিলিং', navExpenses: 'খরচ ও ইতিহাস',
+    navInventory: 'ইনভেন্টরি', navInsights: 'পরামর্শ ও কেনাকাটা', navReports: 'রিপোর্ট',
+    navAdvisor: 'AI উপদেষ্টা', navSettings: 'সেটিংস',
+    kpiSales: 'আজকের বিক্রি', kpiExpenses: 'আজকের খরচ', kpiProfit: 'আনুমানিক লাভ',
+    kpiTarget: 'দৈনিক লক্ষ্য', kpiSameDay: 'আজকের কেনাকাটা',
+    billingTitle: 'ভয়েস বিলিং কাউন্টার', billingSub: 'আইটেম বলুন। নিশ্চিত না করা পর্যন্ত সেভ হবে না।',
+    btnConfirm: 'নিশ্চিত ও সেভ', btnCancel: 'বাতিল', micTap: 'কথা বলতে মাইক চাপুন',
+    micListening: 'শুনছি... পুরো কথা বলুন (থামাতে চাপুন)',
+    inputPlaceholder: 'অথবা এখানে টাইপ করুন (যেমন 5 চা 3 সমোসা)...', parseBtn: 'পাঠান',
+  },
+  'mr-IN': {
+    billPreview: (t) => `बिल एकूण ${t} रुपये. खात्री करण्यासाठी Confirm म्हणा.`,
+    billSaved: (t) => `बिल सेव्ह झाले! एकूण ₹${t}.`,
+    expenseSaved: (t) => `खर्च सेव्ह झाला: ₹${t}.`,
+    wakeAck: 'हो बोला, मी ऐकत आहे.',
+    wakeIdle: 'Wake word: "Hey Dhanda..." म्हणा',
+    placeholder: 'माइक दाबून "5 चहा, 3 समोसा" म्हणा, नंतर "Confirm" म्हणा',
+    chip1Label: '+ 5 चहा, 3 समोसा',
+    chip1Phrase: '5 chai aur 3 samosa becha',
+    chip2Label: '+ 2L दूध ₹65',
+    chip2Phrase: '2 litre doodh 65 rupye kharida',
+    chip3Label: 'आजचा हिशोब?',
+    chip3Phrase: 'today profit summary',
+    notUnderstood: "समजले नाही. '5 chai aur 3 samosa' वापरून पहा.",
+    navDashboard: 'डॅशबोर्ड', navBilling: 'व्हॉइस बिलिंग', navExpenses: 'खर्च आणि इतिहास',
+    navInventory: 'साठा', navInsights: 'सल्ला आणि खरेदी', navReports: 'अहवाल',
+    navAdvisor: 'AI सल्लागार', navSettings: 'सेटिंग्ज',
+    kpiSales: 'आजची विक्री', kpiExpenses: 'आजचा खर्च', kpiProfit: 'अंदाजे नफा',
+    kpiTarget: 'दैनिक लक्ष्य', kpiSameDay: 'आजची खरेदी',
+    billingTitle: 'व्हॉइस बिलिंग काउंटर', billingSub: 'वस्तू सांगा. खात्री केल्याशिवाय सेव्ह होणार नाही.',
+    btnConfirm: 'खात्री करा आणि सेव्ह करा', btnCancel: 'रद्द करा', micTap: 'बोलण्यासाठी माइक दाबा',
+    micListening: 'ऐकत आहे... पूर्ण बोला (थांबवण्यासाठी दाबा)',
+    inputPlaceholder: 'किंवा येथे टाइप करा (उदा. 5 चहा 3 समोसा)...', parseBtn: 'पाठवा',
+  },
 };
 
 function tStr(key, arg) {
@@ -146,6 +194,7 @@ const state = {
   handsFree: false,
   wakeActiveUntil: 0,
   silenceTimer: null,
+  noSpeechTimer: null,
   recordInterval: null,
   recordSeconds: 0,
   latestTranscript: '',
@@ -250,6 +299,17 @@ function initSpeechRecognition() {
       ? tStr('wakeIdle')
       : tStr('micListening');
     clearInterval(state.recordInterval);
+    clearTimeout(state.noSpeechTimer);
+    if (!state.handsFree) {
+      // Turn off tap-to-speak automatically after 3 seconds if no one speaks
+      state.noSpeechTimer = setTimeout(() => {
+        if (!state.latestTranscript && !state.handsFree && (state.isRecording || state.userWantsListening)) {
+          state.userWantsListening = false;
+          try { recognition.stop(); } catch (_) {}
+          document.getElementById('mic-status').textContent = 'No speech detected (3s) — tap mic to try again';
+        }
+      }, 3000);
+    }
     state.recordInterval = setInterval(() => {
       state.recordSeconds += 1;
       document.getElementById('mic-timer').textContent = `${state.recordSeconds}s`;
@@ -264,6 +324,7 @@ function initSpeechRecognition() {
     }
     const clean = transcript.trim();
     if (!clean) return;
+    clearTimeout(state.noSpeechTimer);
     state.latestTranscript = clean;
     document.getElementById('transcript-text').textContent = clean;
 
@@ -822,7 +883,7 @@ window.deleteTx = async function (txType, txId) {
 
 async function loadInventory() {
   try {
-    const inv = await api('GET', '/api/inventory');
+    const [inv, menu] = await Promise.all([api('GET', '/api/inventory'), api('GET', '/api/menu')]);
     document.getElementById('inv-stock-list').innerHTML = (inv.stock || [])
       .map((s) => `<div class="list-row"><div><strong>${s.ingredient}</strong> <span class="badge ${s.needs_restock ? 'badge-red' : 'badge-emerald'}">${s.needs_restock ? `Restock +${s.recommended_buy} ${s.unit}` : 'OK'}</span><div class="muted-xs">Current: ${s.current_stock} ${s.unit} • Min: ${s.min_stock} • Used today: ${s.used_today} ${s.unit}</div></div><button class="btn btn-sm btn-outline" type="button" onclick="restockItem('${s.ingredient}', ${s.recommended_buy || 5}, '${s.unit}')">+ Restock</button></div>`)
       .join('');
@@ -830,6 +891,15 @@ async function loadInventory() {
     document.getElementById('inv-recipes-list').innerHTML = (inv.recipes || [])
       .map((r) => `<div class="list-row"><div><strong style="text-transform:capitalize;">${r.food}</strong><div class="muted-xs">${r.ingredients.map((i) => `${i.qty_per_unit} ${i.unit} ${i.ingredient}`).join(', ')}</div></div></div>`)
       .join('');
+
+    const foodSel = document.getElementById('rec-food');
+    const ingSel = document.getElementById('rec-ingredient');
+    if (foodSel) {
+      foodSel.innerHTML = menu.map((m) => `<option value="${m.name}">${m.name} (₹${m.price})</option>`).join('');
+    }
+    if (ingSel) {
+      ingSel.innerHTML = (inv.stock || []).map((s) => `<option value="${s.ingredient}">${s.ingredient} (${s.unit})</option>`).join('');
+    }
   } catch (_) {}
 }
 
@@ -913,7 +983,7 @@ async function askAssistant(question) {
   thread.innerHTML += `<div class="chat-msg user"><p>${question}</p></div>`;
   thread.scrollTop = thread.scrollHeight;
   try {
-    const lang = state.vendor?.language || 'en-IN';
+    const lang = document.getElementById('global-lang-select')?.value || state.vendor?.language || 'en-IN';
     const res = await api('POST', '/api/assistant', { question, language: lang });
     thread.innerHTML += `<div class="chat-msg assistant"><span class="badge badge-emerald">${res.source}</span><p style="margin-top:4px;">${res.answer}</p></div>`;
     thread.scrollTop = thread.scrollHeight;
@@ -1087,6 +1157,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.preventDefault();
     const inp = document.getElementById('assistant-input');
     if (inp.value.trim()) { askAssistant(inp.value.trim()); inp.value = ''; }
+  });
+
+  // Inventory: Add Recipe & Add Ingredient
+  document.getElementById('add-recipe-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await api('POST', '/api/recipes', {
+      food: document.getElementById('rec-food').value,
+      ingredient: document.getElementById('rec-ingredient').value,
+      qty_per_unit: Number(document.getElementById('rec-qty').value),
+    });
+    document.getElementById('rec-qty').value = '';
+    await loadInventory();
+    showToast('Recipe saved', 'success');
+  });
+  document.getElementById('add-ingredient-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await api('POST', '/api/ingredients', {
+      name: document.getElementById('ing-name').value.trim(),
+      unit: document.getElementById('ing-unit').value,
+      current_stock: Number(document.getElementById('ing-stock').value),
+      min_stock: 2.0,
+    });
+    document.getElementById('ing-name').value = '';
+    document.getElementById('ing-stock').value = '';
+    await loadInventory();
+    showToast('Ingredient added', 'success');
   });
 
   // Settings & Demo Reset

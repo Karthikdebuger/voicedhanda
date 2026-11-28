@@ -393,6 +393,24 @@ async def generate_advice(
             tips.append(f"ಇಂದಿನ ಲಾಭ ₹{int(profit)}. {top_item_name} ಹೆಚ್ಚು ಮಾರಾಟವಾಗಿದೆ.")
         return " ".join(tips)
 
+    if lang.startswith("bn"):
+        if profit < 0:
+            tips.append(f"আজ ₹{abs(round(profit))} ক্ষতি হয়েছে। খরচ এবং অপচয় পরীক্ষা করুন।")
+        elif sales >= target:
+            tips.append(f"দারুণ! ₹{int(target)} লক্ষ্য ছাড়িয়ে আজকের লাভ ₹{int(profit)}।")
+        else:
+            tips.append(f"আজকের লাভ ₹{int(profit)}। {top_item_name} সবচেয়ে বেশি বিক্রি হয়েছে।")
+        return " ".join(tips)
+
+    if lang.startswith("mr"):
+        if profit < 0:
+            tips.append(f"आज ₹{abs(round(profit))} तोटा झाला. खर्च आणि नासाडी तपासा.")
+        elif sales >= target:
+            tips.append(f"छान! ₹{int(target)} चे लक्ष्य पार करून आज ₹{int(profit)} नफा झाला.")
+        else:
+            tips.append(f"आजचा नफा ₹{int(profit)} आहे. {top_item_name} सर्वाधिक विकला गेला.")
+        return " ".join(tips)
+
 
     if profit < 0:
         tips.append(f"Aaj ₹{abs(round(profit))} ka loss hua. Expenses aur wastage check karo.")
@@ -564,44 +582,142 @@ async def answer_assistant_question(question: str, context: dict) -> dict:
         except Exception:
             pass
 
-    if any(w in q for w in ["tomorrow", "buy", "kal", "lena", "procurement", "stock up"]):
-        return {
-            "answer": procurement.get("summary", "Check your stock list for restock items."),
-            "source": "Calculated Procurement Rule",
-        }
-    if any(w in q for w in ["most", "top", "best", "zyada", "sell"]):
-        if top_items:
-            t = top_items[0]
-            return {
-                "answer": f"Your top-selling item over the last 7 days is {t['name']} ({t['qty']} units, ₹{int(t['revenue'])} revenue).",
-                "source": "Observed Sales Data",
-            }
-        return {"answer": "Not enough sales recorded yet to determine a top seller.", "source": "Observed Sales Data"}
-    if any(w in q for w in ["milk", "stock", "left", "inventory", "kitna bacha"]):
-        low = [s for s in inventory if s.get("needs_restock")]
-        milk_row = next((s for s in inventory if s["ingredient"] == "milk"), None)
-        if "milk" in q and milk_row:
-            return {
-                "answer": f"You have {milk_row['current_stock']} {milk_row['unit']} of milk left (minimum threshold: {milk_row['min_stock']} {milk_row['unit']}).",
-                "source": "Calculated Inventory",
-            }
-        if low:
-            names = ", ".join(f"{s['ingredient']} ({s['current_stock']} {s['unit']})" for s in low[:3])
-            return {"answer": f"Low stock items right now: {names}.", "source": "Calculated Inventory"}
-        return {"answer": "All tracked ingredients are currently above their minimum stock thresholds.", "source": "Calculated Inventory"}
-    if any(w in q for w in ["why", "lower", "loss", "margin", "profit"]):
-        p_msg = f"Today's sales are ₹{int(summary.get('total_sales', 0))} and expenses are ₹{int(summary.get('total_expenses', 0))}, giving an estimated profit of ₹{int(summary.get('profit', 0))}."
-        if price_changes:
-            pc = price_changes[0]
-            p_msg += f" Note: {pc['ingredient_name']} rose {pc['change_pct']}% (₹{pc['old_price']} to ₹{pc['new_price']}), which squeezes margin."
-        return {"answer": p_msg, "source": "Calculated Profit & Price History"}
-    if any(w in q for w in ["week", "hafte", "7 day"]):
-        return {
-            "answer": f"This week: ₹{int(weekly.get('total_sales', 0))} sales, ₹{int(weekly.get('total_expenses', 0))} expenses, and ₹{int(weekly.get('profit', 0))} estimated profit.",
-            "source": "Observed 7-Day Data",
-        }
+    lang = (context.get("language") or "en-IN").lower()
+    sales = int(summary.get("total_sales", 0))
+    expenses = int(summary.get("total_expenses", 0))
+    profit = int(summary.get("profit", 0))
+    target = int(summary.get("daily_target", 2000))
+    bills_cnt = int(summary.get("bills_count", 0))
 
-    return {
-        "answer": f"Today you earned ₹{int(summary.get('total_sales', 0))} in sales with ₹{int(summary.get('total_expenses', 0))} in expenses (estimated profit: ₹{int(summary.get('profit', 0))} vs ₹{int(summary.get('daily_target', 2000))} target).",
-        "source": "Observed Today Data",
-    }
+    def _loc(topic: str) -> tuple[str, str]:
+        if topic == "tomorrow":
+            base = procurement.get("summary", "Check your stock list for restock items.")
+            if lang.startswith("ta"):
+                return f"நாளைய கொள்முதல்: {base}", "Calculated Procurement Rule"
+            if lang.startswith("kn"):
+                return f"ನಾಳೆಯ ಖರೀದಿ ಯೋಜನೆ: {base}", "Calculated Procurement Rule"
+            if lang.startswith("te"):
+                return f"రేపటి కొనుగోలు ప్రణాళిక: {base}", "Calculated Procurement Rule"
+            if lang.startswith("bn"):
+                return f"আগামীকালের কেনার পরিকল্পনা: {base}", "Calculated Procurement Rule"
+            if lang.startswith("mr"):
+                return f"उद्याची खरेदी योजना: {base}", "Calculated Procurement Rule"
+            if lang.startswith("hi"):
+                return f"Kal ki kharidari: {base}", "Calculated Procurement Rule"
+            return base, "Calculated Procurement Rule"
+
+        if topic == "top":
+            if not top_items:
+                return "Not enough sales recorded yet to determine a top seller.", "Observed Sales Data"
+            t = top_items[0]
+            if lang.startswith("ta"):
+                return f"கடந்த 7 நாட்களில் அதிகம் விற்பனையானது {t['name']} ({t['qty']} எண்ணிக்கை, ₹{int(t['revenue'])}).", "Observed Sales Data"
+            if lang.startswith("kn"):
+                return f"ಕಳೆದ 7 ದಿನಗಳಲ್ಲಿ ಅತಿ ಹೆಚ್ಚು ಮಾರಾಟವಾದದ್ದು {t['name']} ({t['qty']} ಯೂನಿಟ್, ₹{int(t['revenue'])}).", "Observed Sales Data"
+            if lang.startswith("te"):
+                return f"గత 7 రోజుల్లో ఎక్కువగా అమ్ముడైంది {t['name']} ({t['qty']} యూనిట్లు, ₹{int(t['revenue'])}).", "Observed Sales Data"
+            if lang.startswith("bn"):
+                return f"গত ৭ দিনে সবচেয়ে বেশি বিক্রি হয়েছে {t['name']} ({t['qty']} টি, ₹{int(t['revenue'])})।", "Observed Sales Data"
+            if lang.startswith("mr"):
+                return f"गेल्या 7 दिवसांत सर्वाधिक विक्री {t['name']} ची झाली ({t['qty']} नग, ₹{int(t['revenue'])}).", "Observed Sales Data"
+            if lang.startswith("hi"):
+                return f"Pichle 7 din mein sabse zyada {t['name']} bika ({t['qty']} units, ₹{int(t['revenue'])}).", "Observed Sales Data"
+            return f"Your top-selling item over the last 7 days is {t['name']} ({t['qty']} units, ₹{int(t['revenue'])} revenue).", "Observed Sales Data"
+
+        if topic == "stock":
+            low = [s for s in inventory if s.get("needs_restock")]
+            milk_row = next((s for s in inventory if s["ingredient"] == "milk"), None)
+            if "milk" in q or "பால்" in q or "ಹಾಲು" in q or "doodh" in q:
+                if milk_row:
+                    if lang.startswith("ta"):
+                        return f"பால் இருப்பு: {milk_row['current_stock']} {milk_row['unit']} (குறைந்தபட்சம்: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
+                    if lang.startswith("kn"):
+                        return f"ಹಾಲು ದಾಸ್ತಾನು: {milk_row['current_stock']} {milk_row['unit']} (ಕನಿಷ್ಠ: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
+                    if lang.startswith("bn"):
+                        return f"দুধের স্টক: {milk_row['current_stock']} {milk_row['unit']} (সর্বনিম্ন: {milk_row['min_stock']} {milk_row['unit']})।", "Calculated Inventory"
+                    if lang.startswith("mr"):
+                        return f"दुधाचा साठा: {milk_row['current_stock']} {milk_row['unit']} (किमान: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
+                    return f"You have {milk_row['current_stock']} {milk_row['unit']} of milk left (minimum threshold: {milk_row['min_stock']} {milk_row['unit']}).", "Calculated Inventory"
+            if low:
+                names = ", ".join(f"{s['ingredient']} ({s['current_stock']} {s['unit']})" for s in low[:3])
+                if lang.startswith("ta"):
+                    return f"குறைந்த இருப்பு: {names}.", "Calculated Inventory"
+                if lang.startswith("kn"):
+                    return f"ಕಡಿಮೆ ದಾಸ್ತಾನು: {names}.", "Calculated Inventory"
+                return f"Low stock items right now: {names}.", "Calculated Inventory"
+            return "All tracked ingredients are currently above their minimum stock thresholds.", "Calculated Inventory"
+
+        if topic == "price":
+            if not price_changes:
+                return "No recent ingredient price hikes detected.", "Observed Price History"
+            pc = price_changes[0]
+            if lang.startswith("ta"):
+                return f"விலை எச்சரிக்கை: {pc['ingredient_name']} {pc['change_pct']}% உயர்ந்துள்ளது (₹{pc['old_price']} → ₹{pc['new_price']}).", "Observed Price History"
+            if lang.startswith("kn"):
+                return f"ಬೆಲೆ ಎಚ್ಚರಿಕೆ: {pc['ingredient_name']} {pc['change_pct']}% ಹೆಚ್ಚಾಗಿದೆ (₹{pc['old_price']} → ₹{pc['new_price']}).", "Observed Price History"
+            return f"Recent price change: {pc['ingredient_name']} moved {pc['change_pct']}% (₹{pc['old_price']} to ₹{pc['new_price']}).", "Observed Price History"
+
+        if topic == "profit_why":
+            extra = f" ({price_changes[0]['ingredient_name']} +{price_changes[0]['change_pct']}%)" if price_changes else ""
+            if lang.startswith("ta"):
+                return f"இன்றைய விற்பனை ₹{sales}, செலவு ₹{expenses}, மதிப்பிடப்பட்ட லாபம் ₹{profit}{extra}.", "Calculated Profit & Price History"
+            if lang.startswith("kn"):
+                return f"ಇಂದಿನ ಮಾರಾಟ ₹{sales}, ಖರ್ಚು ₹{expenses}, ಅಂದಾಜು ಲಾಭ ₹{profit}{extra}.", "Calculated Profit & Price History"
+            if lang.startswith("te"):
+                return f"ఈ రోజు అమ్మకాలు ₹{sales}, ఖర్చు ₹{expenses}, లాభం ₹{profit}{extra}.", "Calculated Profit & Price History"
+            if lang.startswith("bn"):
+                return f"আজকের বিক্রি ₹{sales}, খরচ ₹{expenses}, আনুমানিক লাভ ₹{profit}{extra}।", "Calculated Profit & Price History"
+            if lang.startswith("mr"):
+                return f"आजची विक्री ₹{sales}, खर्च ₹{expenses}, अंदाजे नफा ₹{profit}{extra}.", "Calculated Profit & Price History"
+            if lang.startswith("hi"):
+                return f"Aaj ki bikri ₹{sales}, kharcha ₹{expenses}, aur munafa ₹{profit} hai{extra}.", "Calculated Profit & Price History"
+            return f"Today's sales are ₹{sales} and expenses are ₹{expenses}, giving an estimated profit of ₹{profit}{extra}.", "Calculated Profit & Price History"
+
+        if topic == "week":
+            ws, we, wp = int(weekly.get("total_sales", 0)), int(weekly.get("total_expenses", 0)), int(weekly.get("profit", 0))
+            if lang.startswith("ta"):
+                return f"இந்த வாரம்: விற்பனை ₹{ws}, செலவு ₹{we}, லாபம் ₹{wp}.", "Observed 7-Day Data"
+            if lang.startswith("kn"):
+                return f"ಈ ವಾರ: ಮಾರಾಟ ₹{ws}, ಖರ್ಚು ₹{we}, ಲಾಭ ₹{wp}.", "Observed 7-Day Data"
+            if lang.startswith("bn"):
+                return f"এই সপ্তাহে: বিক্রি ₹{ws}, খরচ ₹{we}, লাভ ₹{wp}।", "Observed 7-Day Data"
+            if lang.startswith("mr"):
+                return f"या आठवड्यात: विक्री ₹{ws}, खर्च ₹{we}, नफा ₹{wp}.", "Observed 7-Day Data"
+            return f"This week: ₹{ws} sales, ₹{we} expenses, and ₹{wp} estimated profit.", "Observed 7-Day Data"
+
+        # Default today summary
+        if lang.startswith("ta"):
+            return f"இன்று {bills_cnt} பில்களில் ₹{sales} விற்பனை, ₹{expenses} செலவு (லாபம்: ₹{profit} / இலக்கு ₹{target}).", "Observed Today Data"
+        if lang.startswith("kn"):
+            return f"ಇಂದು {bills_cnt} ಬಿಲ್‌ಗಳಲ್ಲಿ ₹{sales} ಮಾರಾಟ, ₹{expenses} ಖರ್ಚು (ಲಾಭ: ₹{profit} / ಗುರಿ ₹{target}).", "Observed Today Data"
+        if lang.startswith("te"):
+            return f"ఈ రోజు {bills_cnt} బిల్లులలో ₹{sales} అమ్మకాలు, ₹{expenses} ఖర్చు (లాభం: ₹{profit} / లక్ష్యం ₹{target}).", "Observed Today Data"
+        if lang.startswith("bn"):
+            return f"আজ {bills_cnt}টি বিলে ₹{sales} বিক্রি, ₹{expenses} খরচ (লাভ: ₹{profit} / লক্ষ্য ₹{target})।", "Observed Today Data"
+        if lang.startswith("mr"):
+            return f"आज {bills_cnt} बिलांत ₹{sales} विक्री, ₹{expenses} खर्च (नफा: ₹{profit} / लक्ष्य ₹{target}).", "Observed Today Data"
+        if lang.startswith("hi"):
+            return f"Aaj {bills_cnt} bills mein ₹{sales} bikri aur ₹{expenses} kharcha hua (Munafa: ₹{profit} vs Target ₹{target}).", "Observed Today Data"
+        return f"Today you earned ₹{sales} across {bills_cnt} bills with ₹{expenses} in expenses (estimated profit: ₹{profit} vs ₹{target} target).", "Observed Today Data"
+
+    if any(w in q for w in ["tomorrow", "buy", "kal", "lena", "procurement", "stock up", "நாளை", "ನಾಳೆ", "రేపు"]):
+        ans, src = _loc("tomorrow")
+        return {"answer": ans, "source": src}
+    if any(w in q for w in ["most", "top", "best", "zyada", "sell", "அதிகம்", "ಹೆಚ್ಚು"]):
+        ans, src = _loc("top")
+        return {"answer": ans, "source": src}
+    if any(w in q for w in ["milk", "stock", "left", "inventory", "kitna bacha", "பால்", "ಹಾಲು", "இருப்பு", "ದಾಸ್ತಾನು"]):
+        ans, src = _loc("stock")
+        return {"answer": ans, "source": src}
+    if any(w in q for w in ["price", "hike", "cost", "expensive", "விலை", "ಬೆಲೆ"]):
+        ans, src = _loc("price")
+        return {"answer": ans, "source": src}
+    if any(w in q for w in ["why", "lower", "loss", "margin", "profit", "லாபம்", "ಲಾಭ"]):
+        ans, src = _loc("profit_why")
+        return {"answer": ans, "source": src}
+    if any(w in q for w in ["week", "hafte", "7 day", "வாரம்", "ವಾರ"]):
+        ans, src = _loc("week")
+        return {"answer": ans, "source": src}
+
+    ans, src = _loc("today")
+    return {"answer": ans, "source": src}
