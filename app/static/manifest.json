@@ -1,0 +1,9 @@
+{
+  "name": "VoiceDhanda",
+  "short_name": "VoiceDhanda",
+  "description": "Voice-first business assistant for small food & drink vendors",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#14532D"
+}

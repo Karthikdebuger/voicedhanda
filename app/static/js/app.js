@@ -1,0 +1,1128 @@
+const UI_STRINGS = {
+  'hi-IN': {
+    billPreview: (t) => `Bill total ${t} rupees. Confirm karein.`,
+    billSaved: (t) => `Bill saved! Total ₹${t}.`,
+    expenseSaved: (t) => `Expense saved: ₹${t}.`,
+    wakeAck: 'Haan boliye, main sun raha hoon.',
+    wakeIdle: 'Wake word: Say "Hey Dhanda..."',
+    placeholder: 'Tap mic or say "5 chai aur 3 samosa becha", then "Confirm"',
+    chip1Label: '+ 5 Chai, 3 Samosa',
+    chip1Phrase: '5 chai aur 3 samosa becha',
+    chip2Label: '+ 2L Milk ₹65',
+    chip2Phrase: '2 litre doodh 65 rupye kharida',
+    chip3Label: 'Aaj ka hisaab?',
+    chip3Phrase: 'Aaj ka hisaab bata',
+    notUnderstood: "Samajh nahi aaya. Try: '5 chai aur 3 samosa becha' ya '2 litre doodh 65 rupye kharida'.",
+    navDashboard: 'Dashboard', navBilling: 'Voice Billing', navExpenses: 'Expenses & History',
+    navInventory: 'Inventory', navInsights: 'Insights & Buying', navReports: 'Reports',
+    navAdvisor: 'AI Advisor', navSettings: 'Settings',
+    kpiSales: "Aaj ki Bikri", kpiExpenses: "Aaj ka Kharcha", kpiProfit: "Anumanit Munafa",
+    kpiTarget: "Rozana Target", kpiSameDay: "Aaj ki kharidari",
+    billingTitle: "Voice Billing Counter", billingSub: "Bol kar bill banayein. Confirm ke bina save nahi hoga.",
+    btnConfirm: "Confirm & Save", btnCancel: "Cancel", micTap: "Bolne ke liye mic dabayein",
+    micListening: "Sun raha hoon... Poora bolein (rokne ke liye tap karein)",
+    inputPlaceholder: "Ya yahan type karein (e.g. 5 chai aur 3 samosa becha)...", parseBtn: "Bhejein",
+  },
+  'ta-IN': {
+    billPreview: (t) => `பில் மொத்தம் ${t} ரூபாய். உறுதிப்படுத்த Confirm சொல்லவும்.`,
+    billSaved: (t) => `பில் சேமிக்கப்பட்டது! மொத்தம் ₹${t}.`,
+    expenseSaved: (t) => `செலவு சேமிக்கப்பட்டது: ₹${t}.`,
+    wakeAck: 'சொல்லுங்கள், நான் கேட்கிறேன்.',
+    wakeIdle: 'Wake word: "Hey Dhanda..." எனச் சொல்லவும்',
+    placeholder: 'மைக்கைத் தட்டி "5 டீ, 3 சமோசா" எனச் சொல்லவும், பிறகு "Confirm" சொல்லவும்',
+    chip1Label: '+ 5 டீ, 3 சமோசா',
+    chip1Phrase: '5 டீ 3 சமோசா',
+    chip2Label: '+ 2L பால் ₹65',
+    chip2Phrase: '2 litre doodh 65 rupye kharida',
+    chip3Label: 'இன்றைய கணக்கு?',
+    chip3Phrase: 'இன்றைய கணக்கு',
+    notUnderstood: "புரியவில்லை. '5 டீ 3 சமோசா' அல்லது 'leamon soda' என முயற்சிக்கவும்.",
+    navDashboard: 'முகப்பு', navBilling: 'குரல் பில்லிங்', navExpenses: 'செலவு & வரலாறு',
+    navInventory: 'சரக்கு', navInsights: 'ஆலோசனை & கொள்முதல்', navReports: 'அறிக்கைகள்',
+    navAdvisor: 'AI ஆலோசகர்', navSettings: 'அமைப்புகள்',
+    kpiSales: 'இன்றைய விற்பனை', kpiExpenses: 'இன்றைய செலவு', kpiProfit: 'மதிப்பிடப்பட்ட லாபம்',
+    kpiTarget: 'தினசரி இலக்கு', kpiSameDay: 'இன்றைய கொள்முதல்',
+    billingTitle: 'குரல் பில்லிங் கவுண்டர்', billingSub: 'பொருட்களைச் சொல்லுங்கள். உறுதிப்படுத்திய பிறகே சேமிக்கப்படும்.',
+    btnConfirm: 'உறுதிப்படுத்தி சேமி', btnCancel: 'ரத்து செய்', micTap: 'பேச மைக்கைத் தட்டவும்',
+    micListening: 'கேட்கிறது... முழுமையாகப் பேசுங்கள் (நிறுத்த தட்டவும்)',
+    inputPlaceholder: 'அல்லது இங்கே தட்டச்சு செய்யவும் (எ.கா. 5 டீ 3 சமோசா)...', parseBtn: 'அனுப்பு',
+  },
+  'kn-IN': {
+    billPreview: (t) => `ಬಿಲ್ ಒಟ್ಟು ${t} ರೂಪಾಯಿ. ದೃಢೀಕರಿಸಲು Confirm ಹೇಳಿ.`,
+    billSaved: (t) => `ಬಿಲ್ ಉಳಿಸಲಾಗಿದೆ! ಒಟ್ಟು ₹${t}.`,
+    expenseSaved: (t) => `ಖರ್ಚು ಉಳಿಸಲಾಗಿದೆ: ₹${t}.`,
+    wakeAck: 'ಹೇಳಿ, ನಾನು ಕೇಳುತ್ತಿದ್ದೇನೆ.',
+    wakeIdle: 'Wake word: "Hey Dhanda..." ಎಂದು ಹೇಳಿ',
+    placeholder: 'ಮೈಕ್ ಒತ್ತಿ "5 ಚಹಾ, 3 ಸಮೋಸಾ" ಎಂದು ಹೇಳಿ, ನಂತರ "Confirm" ಹೇಳಿ',
+    chip1Label: '+ 5 ಚಹಾ, 3 ಸಮೋಸಾ',
+    chip1Phrase: '5 ಚಹಾ 3 ಸಮೋಸಾ',
+    chip2Label: '+ 2L ಹಾಲು ₹65',
+    chip2Phrase: '2 litre doodh 65 rupye kharida',
+    chip3Label: 'ಇಂದಿನ ಲೆಕ್ಕ?',
+    chip3Phrase: 'ಇಂದಿನ ಲೆಕ್ಕ',
+    notUnderstood: "ಅರ್ಥವಾಗಲಿಲ್ಲ. '5 ಚಹಾ 3 ಸಮೋಸಾ' ಅಥವಾ '2 litre doodh 65 rupye kharida' ಪ್ರಯತ್ನಿಸಿ.",
+    navDashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', navBilling: 'ಧ್ವನಿ ಬಿಲ್ಲಿಂಗ್', navExpenses: 'ಖರ್ಚು ಮತ್ತು ಇತಿಹಾಸ',
+    navInventory: 'ದಾಸ್ತಾನು', navInsights: 'ಸಲಹೆ ಮತ್ತು ಖರೀದಿ', navReports: 'ವರದಿಗಳು',
+    navAdvisor: 'AI ಸಲಹೆಗಾರ', navSettings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+    kpiSales: 'ಇಂದಿನ ಮಾರಾಟ', kpiExpenses: 'ಇಂದಿನ ಖರ್ಚು', kpiProfit: 'ಅಂದಾಜು ಲಾಭ',
+    kpiTarget: 'ದೈನಂದಿನ ಗುರಿ', kpiSameDay: 'ಇಂದಿನ ಖರೀದಿ',
+    billingTitle: 'ಧ್ವನಿ ಬಿಲ್ಲಿಂಗ್ ಕೌಂಟರ್', billingSub: 'ವಸ್ತುಗಳನ್ನು ಹೇಳಿ. ದೃಢೀಕರಿಸುವ ಮೊದಲು ಉಳಿಸುವುದಿಲ್ಲ.',
+    btnConfirm: 'ದೃಢೀಕರಿಸಿ ಮತ್ತು ಉಳಿಸಿ', btnCancel: 'ರದ್ದುಮಾಡಿ', micTap: 'ಮಾತನಾಡಲು ಮೈಕ್ ಒತ್ತಿ',
+    micListening: 'ಕೇಳುತ್ತಿದೆ... ಪೂರ್ತಿ ಮಾತನಾಡಿ (ನಿಲ್ಲಿಸಲು ಒತ್ತಿ)',
+    inputPlaceholder: 'ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ (ಉದಾ. 5 ಚಹಾ 3 ಸಮೋಸಾ)...', parseBtn: 'ಕಳುಹಿಸಿ',
+  },
+  'te-IN': {
+    billPreview: (t) => `బిల్ మొత్తం ${t} రూపాయలు. Confirm చెప్పండి.`,
+    billSaved: (t) => `బిల్ సేవ్ అయింది! మొత్తం ₹${t}.`,
+    expenseSaved: (t) => `ఖర్చు సేవ్ అయింది: ₹${t}.`,
+    wakeAck: 'చెప్పండి, వింటున్నాను.',
+    wakeIdle: 'Wake word: "Hey Dhanda..." అని చెప్పండి',
+    placeholder: 'మైక్ నొక్కి "5 టీ, 3 సమోసా" అని చెప్పండి, తర్వాత "Confirm" చెప్పండి',
+    chip1Label: '+ 5 టీ, 3 సమోసా',
+    chip1Phrase: '5 టీ 3 సమోసా',
+    chip2Label: '+ 2L పాలు ₹65',
+    chip2Phrase: '2 litre doodh 65 rupye kharida',
+    chip3Label: 'ఈ రోజు లెక్క?',
+    chip3Phrase: 'ఈ రోజు లెక్క',
+    notUnderstood: "అర్థం కాలేదు. '5 టీ 3 సమోసా' ప్రయత్నించండి.",
+    navDashboard: 'డాష్‌బోర్డ్', navBilling: 'వాయిస్ బిల్లింగ్', navExpenses: 'ఖర్చులు & చరిత్ర',
+    navInventory: 'స్టాక్', navInsights: 'సలహాలు & కొనుగోలు', navReports: 'నివేదికలు',
+    navAdvisor: 'AI సలహాదారు', navSettings: 'సెట్టింగ్స్',
+    kpiSales: 'ఈ రోజు అమ్మకాలు', kpiExpenses: 'ఈ రోజు ఖర్చు', kpiProfit: 'అంచనా లాభం',
+    kpiTarget: 'రోజువారీ లక్ష్యం', kpiSameDay: 'ఈ రోజు కొనుగోలు',
+    billingTitle: 'వాయిస్ బిల్లింగ్ కౌంటర్', billingSub: 'ఐటమ్స్ చెప్పండి. నిర్ధారించే వరకు సేవ్ కాదు.',
+    btnConfirm: 'నిర్ధారించి సేవ్ చేయి', btnCancel: 'రద్దు చేయి', micTap: 'మాట్లాడటానికి మైక్ నొక్కండి',
+    micListening: 'వింటున్నాను... పూర్తిగా మాట్లాడండి (ఆపడానికి నొక్కండి)',
+    inputPlaceholder: 'లేదా ఇక్కడ టైప్ చేయండి (ఉదా. 5 టీ 3 సమోసా)...', parseBtn: 'పంపు',
+  },
+  'en-IN': {
+    billPreview: (t) => `Bill total is ${t} rupees. Say confirm or tap Confirm.`,
+    billSaved: (t) => `Bill saved! Total ₹${t}.`,
+    expenseSaved: (t) => `Expense saved: ₹${t}.`,
+    wakeAck: 'Yes, I am listening.',
+    wakeIdle: 'Wake word: Say "Hey Dhanda..."',
+    placeholder: 'Tap mic or say "5 chai and 3 samosa", then "Confirm"',
+    chip1Label: '+ 5 Chai, 3 Samosa',
+    chip1Phrase: '5 chai and 3 samosa',
+    chip2Label: '+ 2L Milk ₹65',
+    chip2Phrase: '2 litre milk 65 bought',
+    chip3Label: "Today's Summary?",
+    chip3Phrase: 'today profit summary',
+    notUnderstood: "Didn't catch that. Try '5 chai and 3 samosa sold'.",
+    navDashboard: 'Dashboard', navBilling: 'Voice Billing', navExpenses: 'Expenses & History',
+    navInventory: 'Inventory', navInsights: 'Insights & Buying', navReports: 'Reports',
+    navAdvisor: 'AI Advisor', navSettings: 'Settings',
+    kpiSales: "Today's Sales", kpiExpenses: "Today's Expenses", kpiProfit: 'Estimated Profit',
+    kpiTarget: 'Daily Target', kpiSameDay: 'Same-day purchases',
+    billingTitle: 'Voice Billing Counter', billingSub: 'Speak items & quantities. Nothing saves until confirmed.',
+    btnConfirm: 'Confirm & Save', btnCancel: 'Cancel', micTap: 'Tap microphone to speak',
+    micListening: 'Listening... Speak your full sentence (tap to stop)',
+    inputPlaceholder: 'Type voice command fallback (e.g. 2 tea, 1 samosa)...', parseBtn: 'Parse',
+  },
+};
+
+function tStr(key, arg) {
+  const lang = state.vendor?.language || 'hi-IN';
+  const pack = UI_STRINGS[lang] || UI_STRINGS['hi-IN'];
+  const val = pack[key] || UI_STRINGS['hi-IN'][key];
+  return typeof val === 'function' ? val(arg) : val;
+}
+
+const VIEW_TITLES = {
+  dashboard: ['Dashboard', "Today's overview • Demo Mode"],
+  billing: ['Voice Billing', 'Confirm-before-save • Deterministic totals'],
+  expenses: ['Expenses & History', 'Purchase logs, price alerts & audit trail'],
+  inventory: ['Inventory & Recipes', 'Recipe-linked stock & restock alerts'],
+  insights: ['Insights & Procurement', "Tomorrow's buying plan & day-by-day advice"],
+  reports: ['Business Reports', 'Date-range analytics, CSV export & print'],
+  assistant: ['AI Business Advisor', 'Ask questions grounded in your business data'],
+  settings: ['Settings & Demo', 'Business profile, menu items & API status'],
+};
+
+const state = {
+  currentView: 'dashboard',
+  isRecording: false,
+  userWantsListening: false,
+  handsFree: false,
+  wakeActiveUntil: 0,
+  silenceTimer: null,
+  recordInterval: null,
+  recordSeconds: 0,
+  latestTranscript: '',
+  isSpeaking: false,
+  currentAudio: null,
+  selectedDate: new Date().toISOString().slice(0, 10),
+  vendor: null,
+  summary: null,
+  pendingBill: null,
+  lastSpokenText: '',
+  procurementSummary: '',
+  onboardingStep: 1,
+  apiStatus: { gemini: false, weather: false, sarvam: false, wispr: false },
+  recognition: null,
+};
+
+function formatCurrency(amount) {
+  const num = Math.round(Number(amount || 0));
+  return '₹' + num.toLocaleString('en-IN');
+}
+
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+async function api(method, path, body = null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const resp = await fetch(path, opts);
+  if (!resp.ok) throw new Error((await resp.text()) || `HTTP ${resp.status}`);
+  return resp.json();
+}
+
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+// ============ NAVIGATION & SHELL ============
+function enterWorkspace(initialView = 'dashboard', showGuide = false) {
+  document.getElementById('landing-view').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  if (showGuide) {
+    document.getElementById('guided-demo-card').classList.remove('hidden');
+  }
+  switchView(initialView);
+}
+
+function backToLanding() {
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('landing-view').classList.remove('hidden');
+}
+
+function switchView(viewName) {
+  state.currentView = viewName;
+  document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
+  const target = document.getElementById(`view-${viewName}`);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-link, .mnav-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+
+  const [title, sub] = VIEW_TITLES[viewName] || ['VoiceDhanda', ''];
+  document.getElementById('view-title').textContent = title;
+  document.getElementById('topbar-subtitle').textContent = sub;
+
+  if (viewName === 'dashboard') loadDashboard();
+  if (viewName === 'expenses') loadExpensesAndHistory();
+  if (viewName === 'inventory') loadInventory();
+  if (viewName === 'insights') loadInsightsAndProcurement();
+  if (viewName === 'reports') loadReports();
+  if (viewName === 'settings') loadSettings();
+  refreshIcons();
+}
+
+// ============ VOICE / TTS / OFFLINE ============
+function initSpeechRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('mic-status').textContent = 'Voice unavailable in this browser — use text input below';
+    return;
+  }
+  const recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = state.vendor?.language || 'hi-IN';
+
+  recognition.onstart = () => {
+    state.isRecording = true;
+    state.latestTranscript = '';
+    state.recordSeconds = 0;
+    document.getElementById('mic-button').classList.add('recording');
+    document.getElementById('audio-bars').classList.remove('hidden');
+    document.getElementById('mic-status').textContent = state.handsFree
+      ? tStr('wakeIdle')
+      : tStr('micListening');
+    clearInterval(state.recordInterval);
+    state.recordInterval = setInterval(() => {
+      state.recordSeconds += 1;
+      document.getElementById('mic-timer').textContent = `${state.recordSeconds}s`;
+    }, 1000);
+  };
+
+  recognition.onresult = (event) => {
+    if (state.isSpeaking) return;
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    const clean = transcript.trim();
+    if (!clean) return;
+    state.latestTranscript = clean;
+    document.getElementById('transcript-text').textContent = clean;
+
+    clearTimeout(state.silenceTimer);
+    state.silenceTimer = setTimeout(() => {
+      const toProcess = state.latestTranscript;
+      state.latestTranscript = '';
+      if (!state.handsFree && state.isRecording) {
+        state.userWantsListening = false;
+        try { recognition.stop(); } catch (_) {}
+      }
+      if (toProcess) {
+        if (state.handsFree) handleHandsFreeSpeech(toProcess);
+        else handleTranscript(toProcess);
+      }
+    }, 2000);
+  };
+
+  recognition.onerror = (event) => {
+    clearTimeout(state.silenceTimer);
+    clearInterval(state.recordInterval);
+    if (event.error === 'no-speech' && (state.handsFree || state.userWantsListening)) return;
+    state.isRecording = false;
+    document.getElementById('mic-button').classList.remove('recording');
+    document.getElementById('audio-bars').classList.add('hidden');
+    document.getElementById('mic-timer').textContent = '';
+    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+      state.handsFree = false;
+      state.userWantsListening = false;
+      updateHandsFreeUI();
+      document.getElementById('mic-status').textContent = 'Browser mic blocked/unavailable — use Wispr key or type below';
+      showToast('Microphone unavailable in this browser — type below', 'error');
+    } else if (event.error === 'network') {
+      state.userWantsListening = false;
+      document.getElementById('mic-status').textContent = 'Speech service unreachable — type below or add Wispr key';
+      showToast('Browser speech service unreachable — type command below', 'info');
+    } else {
+      document.getElementById('mic-status').textContent = tStr('micTap');
+    }
+  };
+
+  recognition.onend = () => {
+    state.isRecording = false;
+    clearInterval(state.recordInterval);
+    document.getElementById('mic-button').classList.remove('recording');
+    document.getElementById('audio-bars').classList.add('hidden');
+    document.getElementById('mic-timer').textContent = '';
+    if ((state.handsFree || state.userWantsListening) && !state.isSpeaking) {
+      setTimeout(() => {
+        if ((state.handsFree || state.userWantsListening) && !state.isRecording && !state.isSpeaking) {
+          startRecognitionSafe();
+        }
+      }, 250);
+    } else {
+      document.getElementById('mic-status').textContent = tStr('micTap');
+    }
+  };
+
+  state.recognition = recognition;
+}
+
+function startRecognitionSafe() {
+  if (!state.recognition) return;
+  state.recognition.lang = state.vendor?.language || 'hi-IN';
+  try { state.recognition.start(); } catch (_) {}
+}
+
+function updateHandsFreeUI() {
+  const btn = document.getElementById('btn-handsfree');
+  if (!btn) return;
+  btn.classList.toggle('btn-primary', state.handsFree);
+  btn.classList.toggle('btn-outline', !state.handsFree);
+  btn.querySelector('span').textContent = `Hands-Free: ${state.handsFree ? 'ON' : 'OFF'}`;
+}
+
+function toggleHandsFree() {
+  state.handsFree = !state.handsFree;
+  state.wakeActiveUntil = 0;
+  updateHandsFreeUI();
+  if (state.handsFree) {
+    showToast('Hands-Free ON: Say "Hey Dhanda" before your command', 'success');
+    if (!state.isRecording) startRecognitionSafe();
+  } else {
+    if (state.isRecording && state.recognition) {
+      try { state.recognition.stop(); } catch (_) {}
+    }
+    showToast('Hands-Free OFF', 'info');
+  }
+}
+
+function toggleRecording() {
+  if (state.apiStatus.wispr) {
+    toggleWisprRecording();
+    return;
+  }
+  if (!state.recognition) {
+    showToast('Use the text box below if browser voice is unavailable', 'info');
+    return;
+  }
+  if (state.isRecording || state.userWantsListening) {
+    state.userWantsListening = false;
+    clearTimeout(state.silenceTimer);
+    const pendingText = state.latestTranscript;
+    state.latestTranscript = '';
+    try { state.recognition.stop(); } catch (_) {}
+    if (pendingText) handleTranscript(pendingText);
+  } else {
+    state.userWantsListening = true;
+    startRecognitionSafe();
+  }
+}
+
+async function toggleWisprRecording() {
+  if (state.isRecording && state.mediaRecorder) {
+    state.mediaRecorder.stop();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1 } });
+    const chunks = [];
+    const recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      state.isRecording = false;
+      document.getElementById('mic-button').classList.remove('recording');
+      document.getElementById('audio-bars').classList.add('hidden');
+      document.getElementById('mic-status').textContent = 'Transcribing via Wispr Flow...';
+      stream.getTracks().forEach((t) => t.stop());
+      const formData = new FormData();
+      formData.append('file', new Blob(chunks, { type: 'audio/webm' }), 'audio.webm');
+      try {
+        const resp = await fetch('/api/transcribe', { method: 'POST', body: formData });
+        const data = await resp.json();
+        document.getElementById('mic-status').textContent = 'Tap microphone to speak';
+        if (data.text) handleTranscript(data.text);
+        else showToast(data.error || 'Wispr transcription empty', 'info');
+      } catch (_) {
+        document.getElementById('mic-status').textContent = 'Tap microphone to speak';
+        showToast('Wispr transcribe failed', 'error');
+      }
+    };
+    state.mediaRecorder = recorder;
+    state.isRecording = true;
+    document.getElementById('mic-button').classList.add('recording');
+    document.getElementById('audio-bars').classList.remove('hidden');
+    document.getElementById('mic-status').textContent = 'Listening (Wispr Flow)... Tap to stop';
+    recorder.start();
+  } catch (_) {
+    showToast('Microphone permission denied', 'error');
+  }
+}
+
+function handleHandsFreeSpeech(rawText) {
+  const lower = rawText.toLowerCase().trim();
+  const wakeRegex = /^(hey\s+|hi\s+|ok\s+)?(dhanda|danda|தந்தா)\b[,:\s]*/i;
+  const hasWakeWord = wakeRegex.test(lower);
+  const inWakeWindow = Date.now() < state.wakeActiveUntil;
+
+  if (state.pendingBill && /\b(confirm|haan|ha|yes|ok|okay|save|theek|thik|cancel|nahi|na|no|ruko)\b/.test(lower)) {
+    handleTranscript(rawText);
+    return;
+  }
+  if (!hasWakeWord && !inWakeWindow) {
+    document.getElementById('mic-status').textContent = `${tStr('wakeIdle')} (Ignored chatter)`;
+    return;
+  }
+  const stripped = rawText.replace(wakeRegex, '').trim();
+  if (!stripped) {
+    state.wakeActiveUntil = Date.now() + 12000;
+    document.getElementById('mic-status').textContent = 'Awake! Speak your command...';
+    speak(tStr('wakeAck'));
+    return;
+  }
+  state.wakeActiveUntil = 0;
+  handleTranscript(stripped);
+}
+
+async function speak(text) {
+  if (!text) return;
+  const lang = state.vendor?.language || 'hi-IN';
+  state.lastSpokenText = text;
+  state.isSpeaking = true;
+  const onDone = () => {
+    state.isSpeaking = false;
+    if (state.handsFree && !state.isRecording) setTimeout(() => startRecognitionSafe(), 300);
+  };
+
+  try {
+    if (state.currentAudio) {
+      state.currentAudio.pause();
+      state.currentAudio = null;
+    }
+    const ttsUrl = `/api/tts?text=${encodeURIComponent(text.slice(0, 200))}&lang=${encodeURIComponent(lang)}`;
+    const resp = await fetch(ttsUrl);
+    if (resp.ok) {
+      const blob = await resp.blob();
+      const audioUrl = URL.createObjectURL(blob);
+      const audio = new Audio(audioUrl);
+      state.currentAudio = audio;
+      audio.onended = () => { URL.revokeObjectURL(audioUrl); onDone(); };
+      audio.onerror = () => { URL.revokeObjectURL(audioUrl); onDone(); };
+      await audio.play();
+      return;
+    }
+  } catch (_) {}
+
+  if (!window.speechSynthesis) { onDone(); return; }
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = lang;
+  const voices = window.speechSynthesis.getVoices();
+  const baseLang = lang.split('-')[0].toLowerCase();
+  const match = voices.find((v) => v.lang.toLowerCase().startsWith(baseLang));
+  if (match) utt.voice = match;
+  utt.onend = onDone;
+  utt.onerror = onDone;
+  window.speechSynthesis.speak(utt);
+}
+
+// ============ CORE BILLING & PARSE ============
+async function handleTranscript(transcript) {
+  document.getElementById('transcript-text').textContent = transcript;
+  const lower = transcript.toLowerCase().trim();
+
+  if (state.pendingBill) {
+    if (/\b(cancel last|remove last|last item)\b/.test(lower)) {
+      if (state.pendingBill.items.length > 1) {
+        const removed = state.pendingBill.items.pop();
+        renderReceipt(state.pendingBill.items, state.pendingBill.mode);
+        const msg = `Removed ${removed.name}.`;
+        showToast(msg, 'info');
+        speak(msg);
+      } else {
+        cancelPendingBill();
+      }
+      return;
+    }
+    const changeMatch = lower.match(/(?:change|update|make)\s+([a-z_\s]+?)\s+(?:to\s+)?(\d+)/);
+    if (changeMatch) {
+      const targetName = changeMatch[1].trim().replace(/\s+/g, '_');
+      const newQty = Number(changeMatch[2]);
+      const found = state.pendingBill.items.find(
+        (it) => it.name.toLowerCase().includes(targetName) || targetName.includes(it.name.toLowerCase())
+      );
+      if (found && newQty > 0) {
+        found.qty = newQty;
+        renderReceipt(state.pendingBill.items, state.pendingBill.mode);
+        const msg = `Updated ${found.name} to ${newQty}.`;
+        showToast(msg, 'success');
+        speak(msg);
+        return;
+      }
+    }
+    if (/\b(confirm|haan|ha|yes|ok|okay|save|theek|thik)\b/.test(lower)) {
+      await confirmPendingBill();
+      return;
+    }
+    if (/\b(cancel|nahi|na|no|ruko|mat)\b/.test(lower)) {
+      cancelPendingBill();
+      return;
+    }
+  }
+
+  try {
+    const lang = document.getElementById('global-lang-select')?.value || state.vendor?.language || 'hi-IN';
+    const parsed = await api('POST', '/api/parse', { transcript, language: lang });
+    if (parsed.intent === 'bill' && parsed.items?.length) {
+      state.pendingBill = { items: parsed.items, transcript, mode: 'bill' };
+      renderReceipt(parsed.items, 'bill');
+      const total = parsed.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
+      speak(tStr('billPreview', Math.round(total)));
+    } else if (parsed.intent === 'expense' && parsed.items?.length) {
+      state.pendingBill = { items: parsed.items, transcript, mode: 'expense' };
+      renderReceipt(parsed.items, 'expense');
+      const total = parsed.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
+      speak(tStr('billPreview', Math.round(total)));
+    } else if (parsed.intent === 'restock' && parsed.items?.length) {
+      const rItem = parsed.items[0];
+      const res = await api('POST', '/api/restock', { ingredient: rItem.ingredient, qty: rItem.qty });
+      const msg = `Restocked ${res.ingredient}: now ${res.current_stock} ${res.unit}.`;
+      showFeedback(msg);
+      speak(msg);
+      showToast(msg, 'success');
+      await refreshGlobalBadges();
+    } else if (parsed.intent === 'setup' && parsed.items?.length) {
+      const sItem = parsed.items[0];
+      if (sItem.type === 'target') {
+        await api('POST', '/api/setup', { daily_target: sItem.daily_target });
+        await loadSetup();
+        const msg = `Daily target updated to ₹${sItem.daily_target}.`;
+        showFeedback(msg);
+        speak(msg);
+        showToast(msg, 'success');
+      } else if (sItem.type === 'menu') {
+        await api('POST', '/api/menu', { name: sItem.name, price: sItem.price });
+        const msg = `Added ${sItem.name} at ₹${sItem.price} to menu.`;
+        showFeedback(msg);
+        speak(msg);
+        showToast(msg, 'success');
+      }
+    } else if (parsed.intent === 'query') {
+      const msg = parsed.response_text || 'Check today summary.';
+      showFeedback(msg);
+      speak(msg);
+    } else {
+      const helpMsg = tStr('notUnderstood');
+      showFeedback(helpMsg);
+      showToast('Could not parse command', 'info');
+    }
+  } catch (_) {
+    showToast('Server error while parsing', 'error');
+  }
+}
+
+function renderReceipt(items, mode = 'bill') {
+  document.getElementById('receipt-empty').classList.add('hidden');
+  document.getElementById('receipt-card').classList.remove('hidden');
+  document.getElementById('receipt-type-label').textContent =
+    mode === 'bill' ? 'BILL PREVIEW — CONFIRM TO SAVE' : 'EXPENSE PREVIEW — CONFIRM TO SAVE';
+
+  const grandTotal = items.reduce((sum, i) => sum + Number(i.qty || 0) * Number(i.price || 0), 0);
+  document.getElementById('receipt-items').innerHTML = items
+    .map((item, idx) => {
+      const lineTotal = Number(item.qty || 0) * Number(item.price || 0);
+      const unitStr = item.unit ? ` ${item.unit}` : '';
+      return `
+        <div class="receipt-row">
+          <span>${item.name} × ${item.qty}${unitStr}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <strong>${formatCurrency(lineTotal)}</strong>
+            <button class="icon-btn" type="button" onclick="adjustPendingQty(${idx}, -1)" title="Decrease">-</button>
+            <button class="icon-btn" type="button" onclick="adjustPendingQty(${idx}, 1)" title="Increase">+</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+  document.getElementById('receipt-grand-total').textContent = formatCurrency(grandTotal);
+  refreshIcons();
+}
+
+window.adjustPendingQty = function (idx, delta) {
+  if (!state.pendingBill) return;
+  const item = state.pendingBill.items[idx];
+  if (!item) return;
+  item.qty = Number(item.qty) + delta;
+  if (item.qty <= 0) state.pendingBill.items.splice(idx, 1);
+  if (state.pendingBill.items.length === 0) {
+    cancelPendingBill();
+    return;
+  }
+  renderReceipt(state.pendingBill.items, state.pendingBill.mode);
+};
+
+function showFeedback(text) {
+  document.getElementById('response-text').textContent = text;
+  document.getElementById('advisor-feedback-box').classList.remove('hidden');
+}
+
+async function confirmPendingBill() {
+  if (!state.pendingBill) return;
+  if (state.pendingBill.mode === 'expense') {
+    const saved = await api('POST', '/api/expense', {
+      items: state.pendingBill.items,
+      transcript: state.pendingBill.transcript,
+    });
+    document.getElementById('receipt-card').classList.add('hidden');
+    document.getElementById('receipt-empty').classList.remove('hidden');
+    state.pendingBill = null;
+    let msg = tStr('expenseSaved', Math.round(saved.grand_total));
+    if (saved.price_alerts?.length) {
+      const a = saved.price_alerts[0];
+      msg += ` Price alert: ${a.ingredient} up ${a.change_pct}%!`;
+    }
+    showToast(msg, 'success');
+    showFeedback(msg);
+    speak(msg);
+    await refreshGlobalBadges();
+    return;
+  }
+
+  const saved = await api('POST', '/api/bill', {
+    items: state.pendingBill.items,
+    transcript: state.pendingBill.transcript,
+    confirmed: true,
+  });
+  document.getElementById('receipt-card').classList.add('hidden');
+  document.getElementById('receipt-empty').classList.remove('hidden');
+  state.pendingBill = null;
+  const msg = tStr('billSaved', Math.round(saved.grand_total));
+  showToast(msg, 'success');
+  showFeedback(msg);
+  speak(msg);
+  await refreshGlobalBadges();
+}
+
+function cancelPendingBill() {
+  state.pendingBill = null;
+  document.getElementById('receipt-card').classList.add('hidden');
+  document.getElementById('receipt-empty').classList.remove('hidden');
+  showToast('Transaction cancelled', 'info');
+}
+
+// ============ DATA LOADERS FOR VIEWS ============
+async function checkHealth() {
+  try {
+    const h = await api('GET', '/api/health');
+    state.apiStatus = h;
+    const badge = document.getElementById('api-mode-badge');
+    badge.textContent = h.gemini ? 'Gemini AI Active' : 'Fallback Mode (Zero Keys)';
+    badge.className = `badge ${h.gemini ? 'badge-emerald' : 'badge-neutral'}`;
+  } catch (_) {}
+}
+
+async function loadSetup() {
+  try {
+    const v = await api('GET', '/api/setup');
+    state.vendor = v;
+    document.getElementById('sidebar-shop-name').textContent = v.shop_name;
+    document.getElementById('global-lang-select').value = v.language || 'hi-IN';
+    applyLanguageUI();
+  } catch (_) {}
+}
+
+function applyLanguageUI() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    const translated = tStr(key);
+    if (translated) el.textContent = translated;
+  });
+  const placeholderEl = document.getElementById('transcript-text');
+  if (placeholderEl && !state.pendingBill) {
+    placeholderEl.textContent = tStr('placeholder');
+  }
+  const cmdInput = document.getElementById('text-command-input');
+  if (cmdInput) cmdInput.placeholder = tStr('inputPlaceholder');
+  const parseBtn = document.querySelector('#text-command-form button[type="submit"]');
+  if (parseBtn) parseBtn.textContent = tStr('parseBtn');
+  if (!state.isRecording && !state.handsFree) {
+    document.getElementById('mic-status').textContent = tStr('micTap');
+  }
+  const chips = document.querySelectorAll('#billing-quick-chips .chip-btn');
+  if (chips.length >= 3) {
+    chips[0].textContent = tStr('chip1Label');
+    chips[0].dataset.phrase = tStr('chip1Phrase');
+    chips[1].textContent = tStr('chip2Label');
+    chips[1].dataset.phrase = tStr('chip2Phrase');
+    chips[2].textContent = tStr('chip3Label');
+    chips[2].dataset.phrase = tStr('chip3Phrase');
+  }
+}
+
+async function refreshGlobalBadges() {
+  try {
+    const inv = await api('GET', '/api/inventory');
+    const low = (inv.stock || []).filter((s) => s.needs_restock);
+    const banner = document.getElementById('low-stock-banner');
+    if (low.length > 0) {
+      document.getElementById('low-stock-banner-text').textContent =
+        'Low Stock: ' + low.slice(0, 3).map((s) => `${s.ingredient} (${s.current_stock} ${s.unit})`).join(', ');
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  } catch (_) {}
+}
+
+async function loadDashboard() {
+  try {
+    const [summary, weekly, topItems, txs] = await Promise.all([
+      api('GET', '/api/summary/today'),
+      api('GET', '/api/summary/weekly'),
+      api('GET', '/api/summary/top-items'),
+      api('GET', '/api/transactions?type=all'),
+    ]);
+    state.summary = summary;
+    document.getElementById('kpi-sales').textContent = formatCurrency(summary.total_sales);
+    document.getElementById('kpi-bills-count').textContent = `${summary.bills_count} confirmed bills`;
+    document.getElementById('kpi-expenses').textContent = formatCurrency(summary.total_expenses);
+    const profitEl = document.getElementById('kpi-profit');
+    profitEl.textContent = formatCurrency(summary.profit);
+    profitEl.className = `kpi-value ${summary.profit >= 0 ? 'text-emerald' : 'text-red'}`;
+    document.getElementById('kpi-target').textContent = formatCurrency(summary.daily_target);
+    document.getElementById('kpi-target-bar').style.width = `${Math.min(100, summary.target_pct)}%`;
+
+    const chip = document.getElementById('kpi-verdict-chip');
+    chip.textContent = summary.target_met ? 'Target Met' : `${summary.target_pct}% of Target`;
+    chip.className = `badge ${summary.target_met ? 'badge-emerald' : 'badge-amber'}`;
+
+    const diff = Math.round(summary.profit - summary.daily_target);
+    document.getElementById('dash-verdict-text').textContent =
+      summary.profit >= summary.daily_target
+        ? `Good day. Estimated profit is ${formatCurrency(summary.profit)} (${formatCurrency(diff)} above your ${formatCurrency(summary.daily_target)} target).`
+        : `Estimated profit is ${formatCurrency(summary.profit)}, which is ${formatCurrency(Math.abs(diff))} below your ${formatCurrency(summary.daily_target)} daily target.`;
+
+    const days = weekly.days || [];
+    const maxSale = Math.max(1, ...days.map((d) => d.sales));
+    document.getElementById('dash-weekly-chart').innerHTML = days
+      .map((d) => {
+        const h = Math.max(8, Math.round((d.sales / maxSale) * 100));
+        return `<div class="vbar-col"><span class="vbar-val">${formatCurrency(d.sales)}</span><div class="vbar-fill" style="height:${h}%"></div><span class="vbar-lbl">${d.label}</span></div>`;
+      })
+      .join('');
+
+    const maxRev = Math.max(1, ...topItems.map((t) => t.revenue));
+    document.getElementById('dash-top-items').innerHTML = topItems.slice(0, 5)
+      .map((t) => `<div class="hbar-row"><div class="hbar-head"><span>${t.name} (${t.qty})</span><span>${formatCurrency(t.revenue)}</span></div><div class="hbar-track"><div class="hbar-fill" style="width:${Math.round((t.revenue / maxRev) * 100)}%"></div></div></div>`)
+      .join('') || '<p class="muted-sm">No sales yet.</p>';
+
+    document.getElementById('dash-recent-tx').innerHTML = txs.slice(0, 5)
+      .map((tx) => {
+        const summaryStr = tx.items.map((i) => `${i.qty}× ${i.name}`).join(', ');
+        return `<div class="list-row"><div><strong>${summaryStr}</strong><div class="muted-xs">${tx.type.toUpperCase()} • ${(tx.created_at || '').slice(0, 16)}</div></div><strong class="${tx.type === 'expense' ? 'text-red' : 'text-emerald'}">${tx.type === 'expense' ? '-' : '+'}${formatCurrency(tx.grand_total)}</strong></div>`;
+      })
+      .join('') || '<p class="muted-sm">No transactions yet.</p>';
+  } catch (_) {}
+}
+
+async function loadExpensesAndHistory() {
+  const type = document.getElementById('tx-filter-type').value;
+  const date = document.getElementById('tx-filter-date').value;
+  const product = document.getElementById('tx-filter-product').value.trim();
+  const params = new URLSearchParams({ type });
+  if (date) params.set('date', date);
+  if (product) params.set('product', product);
+
+  try {
+    const [prices, txs] = await Promise.all([
+      api('GET', '/api/prices'),
+      api('GET', `/api/transactions?${params.toString()}`),
+    ]);
+    document.getElementById('exp-price-alerts').innerHTML = prices.length
+      ? prices.map((p) => `<div class="list-row"><div><strong>${p.ingredient_name}</strong><div class="muted-xs">${formatCurrency(p.old_price)} → ${formatCurrency(p.new_price)} / ${p.unit}</div></div><span class="badge ${p.change_pct > 0 ? 'badge-red' : 'badge-emerald'}">${p.change_pct > 0 ? '▲' : '▼'} ${Math.abs(p.change_pct)}%</span></div>`).join('')
+      : '<p class="muted-sm">No ingredient price changes recorded yet.</p>';
+
+    document.getElementById('tx-history-list').innerHTML = txs.length
+      ? txs.map((tx) => {
+          const itemsStr = tx.items.map((i) => `${i.qty}${i.unit ? ' ' + i.unit : '×'} ${i.name}`).join(', ');
+          return `<div class="list-row"><div><strong>${itemsStr}</strong><div class="muted-xs">${tx.type.toUpperCase()} • ${tx.created_at}</div></div><div style="display:flex;align-items:center;gap:10px;"><strong class="${tx.type === 'expense' ? 'text-red' : 'text-emerald'}">${tx.type === 'expense' ? '-' : '+'}${formatCurrency(tx.grand_total)}</strong><button class="icon-btn" type="button" onclick="deleteTx('${tx.type}', ${tx.id})" title="Delete"><i data-lucide="trash-2"></i></button></div></div>`;
+        }).join('')
+      : '<p class="muted-sm">No matching transactions found.</p>';
+    refreshIcons();
+  } catch (_) {}
+}
+
+window.deleteTx = async function (txType, txId) {
+  if (!window.confirm(`Delete this ${txType} entry (#${txId})? This updates your ledger.`)) return;
+  try {
+    await api('DELETE', `/api/transactions/${txType}/${txId}`);
+    showToast('Transaction deleted', 'info');
+    await loadExpensesAndHistory();
+  } catch (_) {
+    showToast('Failed to delete transaction', 'error');
+  }
+};
+
+async function loadInventory() {
+  try {
+    const inv = await api('GET', '/api/inventory');
+    document.getElementById('inv-stock-list').innerHTML = (inv.stock || [])
+      .map((s) => `<div class="list-row"><div><strong>${s.ingredient}</strong> <span class="badge ${s.needs_restock ? 'badge-red' : 'badge-emerald'}">${s.needs_restock ? `Restock +${s.recommended_buy} ${s.unit}` : 'OK'}</span><div class="muted-xs">Current: ${s.current_stock} ${s.unit} • Min: ${s.min_stock} • Used today: ${s.used_today} ${s.unit}</div></div><button class="btn btn-sm btn-outline" type="button" onclick="restockItem('${s.ingredient}', ${s.recommended_buy || 5}, '${s.unit}')">+ Restock</button></div>`)
+      .join('');
+
+    document.getElementById('inv-recipes-list').innerHTML = (inv.recipes || [])
+      .map((r) => `<div class="list-row"><div><strong style="text-transform:capitalize;">${r.food}</strong><div class="muted-xs">${r.ingredients.map((i) => `${i.qty_per_unit} ${i.unit} ${i.ingredient}`).join(', ')}</div></div></div>`)
+      .join('');
+  } catch (_) {}
+}
+
+window.restockItem = async function (ingredient, suggestedQty, unit) {
+  const qtyStr = window.prompt(`Restock ${ingredient} (${unit}): enter quantity added`, String(suggestedQty || 5));
+  if (!qtyStr || Number(qtyStr) <= 0) return;
+  try {
+    const res = await api('POST', '/api/restock', { ingredient, qty: Number(qtyStr) });
+    showToast(`Restocked ${ingredient}: now ${res.current_stock} ${res.unit}`, 'success');
+    await refreshGlobalBadges();
+    await loadInventory();
+  } catch (_) {
+    showToast('Restock failed', 'error');
+  }
+};
+
+async function loadInsightsAndProcurement() {
+  try {
+    const [proc, fest] = await Promise.all([api('GET', '/api/procurement'), api('GET', '/api/festivals')]);
+    state.procurementSummary = proc.summary;
+    document.getElementById('procurement-summary').textContent = proc.summary;
+    const w = proc.weather || {};
+    document.getElementById('procurement-meta').innerHTML = `
+      <span class="badge badge-neutral">Tomorrow: ${proc.tomorrow}</span>
+      <span class="badge badge-neutral">${proc.days_sampled} matching day(s) sampled</span>
+      <span class="badge badge-neutral">${w.temp ?? 30}°C • ${w.condition || 'Offline default'}</span>
+    `;
+    document.getElementById('procurement-recs-list').innerHTML = (proc.recommendations || []).length
+      ? proc.recommendations.map((r) => `<div class="list-row"><div><strong>Buy ${r.recommended_buy} ${r.unit} ${r.ingredient}</strong><div class="muted-xs">${r.reason}</div></div></div>`).join('')
+      : '<p class="muted-sm">All stock levels are sufficient for tomorrow.</p>';
+
+    document.getElementById('insights-festivals-list').innerHTML = fest.length
+      ? fest.map((f) => `<div class="list-row"><strong>${f.name}</strong><span class="badge badge-amber">${f.date}</span></div>`).join('')
+      : '<p class="muted-sm">No major festivals in the next 30 days.</p>';
+
+    await loadParticularDay(document.getElementById('day-picker').value || state.selectedDate);
+  } catch (_) {}
+}
+
+async function loadParticularDay(dateStr) {
+  try {
+    const d = await api('GET', `/api/summary/date?date=${encodeURIComponent(dateStr)}`);
+    document.getElementById('particular-day-metrics').innerHTML = `
+      <div class="mini-kpi"><span class="kpi-label">Sales</span><strong>${formatCurrency(d.total_sales)}</strong></div>
+      <div class="mini-kpi"><span class="kpi-label">Expenses</span><strong class="text-red">${formatCurrency(d.total_expenses)}</strong></div>
+      <div class="mini-kpi"><span class="kpi-label">Profit</span><strong class="${d.profit >= 0 ? 'text-emerald' : 'text-red'}">${formatCurrency(d.profit)}</strong></div>
+    `;
+    document.getElementById('particular-day-advice').textContent = d.advice || '';
+  } catch (_) {}
+}
+
+async function loadReports() {
+  const endEl = document.getElementById('rep-end');
+  const startEl = document.getElementById('rep-start');
+  if (!endEl.value) endEl.value = new Date().toISOString().slice(0, 10);
+  if (!startEl.value) {
+    const d = new Date();
+    d.setDate(d.getDate() - 6);
+    startEl.value = d.toISOString().slice(0, 10);
+  }
+  try {
+    const r = await api('GET', `/api/reports?start=${startEl.value}&end=${endEl.value}`);
+    document.getElementById('report-kpis').innerHTML = `
+      <div class="card kpi-card"><span class="kpi-label">Period Sales</span><strong class="kpi-value">${formatCurrency(r.total_sales)}</strong></div>
+      <div class="card kpi-card"><span class="kpi-label">Period Expenses</span><strong class="kpi-value text-red">${formatCurrency(r.total_expenses)}</strong></div>
+      <div class="card kpi-card"><span class="kpi-label">Est. Profit</span><strong class="kpi-value ${r.profit >= 0 ? 'text-emerald' : 'text-red'}">${formatCurrency(r.profit)}</strong></div>
+      <div class="card kpi-card"><span class="kpi-label">Target Met Days</span><strong class="kpi-value">${r.target_met_days} / ${r.days_count}</strong></div>
+    `;
+    document.getElementById('report-table-wrap').innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Sales</th><th>Expenses</th><th>Est. Profit</th></tr></thead>
+        <tbody>${r.days.map((d) => `<tr><td>${d.date}</td><td>${formatCurrency(d.sales)}</td><td>${formatCurrency(d.expenses)}</td><td class="${d.profit >= 0 ? 'text-emerald' : 'text-red'}">${formatCurrency(d.profit)}</td></tr>`).join('')}</tbody>
+      </table>
+    `;
+  } catch (_) {}
+}
+
+async function askAssistant(question) {
+  if (!question.trim()) return;
+  const thread = document.getElementById('assistant-thread');
+  thread.innerHTML += `<div class="chat-msg user"><p>${question}</p></div>`;
+  thread.scrollTop = thread.scrollHeight;
+  try {
+    const lang = state.vendor?.language || 'en-IN';
+    const res = await api('POST', '/api/assistant', { question, language: lang });
+    thread.innerHTML += `<div class="chat-msg assistant"><span class="badge badge-emerald">${res.source}</span><p style="margin-top:4px;">${res.answer}</p></div>`;
+    thread.scrollTop = thread.scrollHeight;
+    speak(res.answer);
+  } catch (_) {
+    thread.innerHTML += `<div class="chat-msg assistant"><span class="badge badge-red">Error</span><p>Could not reach assistant endpoint.</p></div>`;
+  }
+}
+
+async function loadSettings() {
+  if (state.vendor) {
+    document.getElementById('setup-shop-name').value = state.vendor.shop_name || '';
+    document.getElementById('setup-city').value = state.vendor.city || '';
+    document.getElementById('setup-target').value = state.vendor.daily_target || 2000;
+    document.getElementById('setup-language').value = state.vendor.language || 'hi-IN';
+  }
+  const menu = await api('GET', '/api/menu');
+  document.getElementById('settings-menu-list').innerHTML = menu
+    .map((m) => `<div class="list-row"><span><strong>${m.name}</strong></span><div style="display:flex;align-items:center;gap:8px;"><strong>${formatCurrency(m.price)}</strong><button class="icon-btn" type="button" onclick="deleteMenu(${m.id})" title="Delete"><i data-lucide="trash-2"></i></button></div></div>`)
+    .join('');
+
+  const s = state.apiStatus;
+  document.getElementById('api-keys-status').innerHTML = `
+    <div class="list-row"><span>Gemini AI</span><span class="badge ${s.gemini ? 'badge-emerald' : 'badge-neutral'}">${s.gemini ? 'Configured' : 'Key not set (Fallback active)'}</span></div>
+    <div class="list-row"><span>OpenWeatherMap</span><span class="badge ${s.weather ? 'badge-emerald' : 'badge-neutral'}">${s.weather ? 'Configured' : 'Key not set (Offline defaults)'}</span></div>
+    <div class="list-row"><span>Wispr Flow STT</span><span class="badge ${s.wispr ? 'badge-emerald' : 'badge-neutral'}">${s.wispr ? 'Configured' : 'Using Web Speech API'}</span></div>
+    <div class="list-row"><span>Sarvam AI TTS</span><span class="badge ${s.sarvam ? 'badge-emerald' : 'badge-neutral'}">${s.sarvam ? 'Configured' : 'Using Native TTS Endpoint'}</span></div>
+  `;
+  refreshIcons();
+}
+
+window.deleteMenu = async function (id) {
+  if (!window.confirm('Remove this menu item?')) return;
+  await api('DELETE', `/api/menu/${id}`);
+  showToast('Menu item removed', 'info');
+  await loadSettings();
+};
+
+// ============ ONBOARDING WIZARD ============
+function openOnboarding() {
+  state.onboardingStep = 1;
+  renderOnboardingStep();
+  document.getElementById('onboarding-modal').classList.remove('hidden');
+}
+
+function renderOnboardingStep() {
+  const step = state.onboardingStep;
+  document.getElementById('onb-step-label').textContent = `Step ${step} of 4`;
+  const body = document.getElementById('onb-body');
+  if (step === 1) {
+    body.innerHTML = `<div class="form-stack"><label><span>Business Name</span><input id="onb-shop" type="text" value="${state.vendor?.shop_name || 'Raju Tea Stall'}"></label><label><span>City</span><input id="onb-city" type="text" value="${state.vendor?.city || 'Chennai'}"></label><label><span>Preferred Language</span><select id="onb-lang"><option value="hi-IN">Hindi / Hinglish</option><option value="ta-IN">Tamil</option><option value="en-IN">English (IN)</option></select></label></div>`;
+    document.getElementById('onb-lang').value = state.vendor?.language || 'hi-IN';
+  } else if (step === 2) {
+    body.innerHTML = `<p class="muted-sm">Your menu comes pre-loaded with Chai (₹15), Coffee (₹20), Samosa (₹15), Bajji (₹10), Vada (₹12), and Lemon Soda (₹15). You can add or edit items anytime in Settings.</p>`;
+  } else if (step === 3) {
+    body.innerHTML = `<div class="form-stack"><label><span>Minimum Daily Earning Target (₹)</span><input id="onb-target" type="number" value="${state.vendor?.daily_target || 2000}"></label></div>`;
+  } else {
+    body.innerHTML = `<p class="muted-sm">All set! You can now record voice bills, verify totals before saving, track recipe stock, and ask for tomorrow's buying plan.</p>`;
+  }
+  document.getElementById('btn-onb-prev').disabled = step === 1;
+  document.getElementById('btn-onb-next').textContent = step === 4 ? 'Finish & Open App' : 'Next';
+}
+
+// ============ INITIALIZATION ============
+document.addEventListener('DOMContentLoaded', async () => {
+  refreshIcons();
+  window.addEventListener('online', () => document.getElementById('offline-banner').classList.add('hidden'));
+  window.addEventListener('offline', () => document.getElementById('offline-banner').classList.remove('hidden'));
+
+  // Landing & Onboarding CTAs
+  document.getElementById('btn-hero-try').addEventListener('click', () => enterWorkspace('billing', false));
+  document.getElementById('btn-hero-demo').addEventListener('click', () => enterWorkspace('dashboard', true));
+  document.getElementById('btn-landing-demo').addEventListener('click', () => enterWorkspace('dashboard', true));
+  document.getElementById('btn-footer-app').addEventListener('click', () => enterWorkspace('dashboard', false));
+  document.getElementById('btn-landing-setup').addEventListener('click', () => { enterWorkspace('dashboard', false); openOnboarding(); });
+  document.getElementById('btn-open-onboarding').addEventListener('click', openOnboarding);
+  document.getElementById('btn-skip-onboarding').addEventListener('click', () => document.getElementById('onboarding-modal').classList.add('hidden'));
+  document.getElementById('btn-onb-prev').addEventListener('click', () => { if (state.onboardingStep > 1) { state.onboardingStep -= 1; renderOnboardingStep(); } });
+  document.getElementById('btn-onb-next').addEventListener('click', async () => {
+    if (state.onboardingStep === 1) {
+      await api('POST', '/api/setup', {
+        shop_name: document.getElementById('onb-shop').value.trim(),
+        city: document.getElementById('onb-city').value.trim(),
+        language: document.getElementById('onb-lang').value,
+      });
+      await loadSetup();
+    } else if (state.onboardingStep === 3) {
+      await api('POST', '/api/setup', { daily_target: Number(document.getElementById('onb-target').value) });
+      await loadSetup();
+    }
+    if (state.onboardingStep < 4) {
+      state.onboardingStep += 1;
+      renderOnboardingStep();
+    } else {
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      loadDashboard();
+    }
+  });
+
+  // Navigation
+  document.querySelectorAll('.nav-link, .mnav-btn, [data-nav]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const view = el.dataset.view || el.dataset.nav;
+      if (view) switchView(view);
+      if (el.dataset.phrase) handleTranscript(el.dataset.phrase);
+    });
+  });
+  document.getElementById('btn-back-landing').addEventListener('click', backToLanding);
+  document.getElementById('btn-run-guided-demo').addEventListener('click', () => {
+    switchView('dashboard');
+    document.getElementById('guided-demo-card').classList.remove('hidden');
+  });
+  document.getElementById('btn-close-guide').addEventListener('click', () => document.getElementById('guided-demo-card').classList.add('hidden'));
+  document.getElementById('btn-banner-inventory').addEventListener('click', () => switchView('inventory'));
+
+  // Global Language Selector
+  document.getElementById('global-lang-select').addEventListener('change', async (e) => {
+    await api('POST', '/api/setup', { language: e.target.value });
+    await loadSetup();
+    showToast(`Language updated to ${e.target.value}`, 'success');
+  });
+
+  // Billing controls
+  document.getElementById('mic-button').addEventListener('click', toggleRecording);
+  document.getElementById('btn-handsfree').addEventListener('click', toggleHandsFree);
+  document.getElementById('btn-confirm-bill').addEventListener('click', confirmPendingBill);
+  document.getElementById('btn-cancel-bill').addEventListener('click', cancelPendingBill);
+  document.getElementById('btn-speak-again').addEventListener('click', () => speak(state.lastSpokenText));
+  document.querySelectorAll('#billing-quick-chips .chip-btn').forEach((chip) => {
+    chip.addEventListener('click', () => handleTranscript(chip.dataset.phrase));
+  });
+  document.getElementById('text-command-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('text-command-input');
+    if (inp.value.trim()) { handleTranscript(inp.value.trim()); inp.value = ''; }
+  });
+
+  // Expenses & History
+  document.getElementById('manual-expense-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const item = {
+      name: document.getElementById('exp-name').value.trim().toLowerCase(),
+      unit: document.getElementById('exp-unit').value,
+      qty: Number(document.getElementById('exp-qty').value),
+      price: Number(document.getElementById('exp-price').value),
+    };
+    state.pendingBill = { items: [item], transcript: `Manual expense: ${item.qty} ${item.unit} ${item.name}`, mode: 'expense' };
+    switchView('billing');
+    renderReceipt([item], 'expense');
+  });
+  ['tx-filter-type', 'tx-filter-date', 'tx-filter-product'].forEach((id) => {
+    document.getElementById(id).addEventListener('change', loadExpensesAndHistory);
+  });
+
+  // Insights & Reports
+  const dayPicker = document.getElementById('day-picker');
+  dayPicker.value = state.selectedDate;
+  dayPicker.addEventListener('change', (e) => loadParticularDay(e.target.value));
+  document.getElementById('btn-speak-procurement').addEventListener('click', () => speak(state.procurementSummary));
+  document.getElementById('btn-run-report').addEventListener('click', loadReports);
+  document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+  document.getElementById('btn-export-csv').addEventListener('click', () => {
+    const s = document.getElementById('rep-start').value;
+    const e = document.getElementById('rep-end').value;
+    window.open(`/api/reports/export.csv?start=${s}&end=${e}`, '_blank');
+  });
+
+  // Assistant
+  document.querySelectorAll('.ask-chip').forEach((c) => c.addEventListener('click', () => askAssistant(c.dataset.q)));
+  document.getElementById('assistant-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('assistant-input');
+    if (inp.value.trim()) { askAssistant(inp.value.trim()); inp.value = ''; }
+  });
+
+  // Settings & Demo Reset
+  document.getElementById('setup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await api('POST', '/api/setup', {
+      shop_name: document.getElementById('setup-shop-name').value.trim(),
+      city: document.getElementById('setup-city').value.trim(),
+      daily_target: Number(document.getElementById('setup-target').value),
+      language: document.getElementById('setup-language').value,
+    });
+    await loadSetup();
+    showToast('Business profile saved', 'success');
+  });
+  document.getElementById('add-menu-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await api('POST', '/api/menu', {
+      name: document.getElementById('menu-name').value.trim(),
+      price: Number(document.getElementById('menu-price').value),
+    });
+    document.getElementById('menu-name').value = '';
+    document.getElementById('menu-price').value = '';
+    await loadSettings();
+    showToast('Menu item added', 'success');
+  });
+  document.getElementById('btn-reset-demo').addEventListener('click', async () => {
+    if (!window.confirm('Reset all data back to the clean 14-day demo dataset?')) return;
+    await api('POST', '/api/demo/reset');
+    await loadSetup();
+    await refreshGlobalBadges();
+    await loadDashboard();
+    showToast('Demo data reset successfully', 'success');
+  });
+
+  await checkHealth();
+  await loadSetup();
+  await refreshGlobalBadges();
+  initSpeechRecognition();
+});

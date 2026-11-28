@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: voicedhanda
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_PORT
+        value: "3000"
+      - key: VENDOR_CITY
+        value: Chennai

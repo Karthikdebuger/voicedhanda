@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoiceDhanda — Your business. Your voice. Your next smart move.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/css/style.css?v=4">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ==================== LANDING PAGE ==================== -->
+  <div id="landing-view" class="landing-view">
+    <nav class="landing-nav">
+      <div class="brand-lockup">
+        <div class="brand-mark">VD</div>
+        <span class="brand-name">VoiceDhanda</span>
+        <span class="badge badge-emerald">Small Business</span>
+      </div>
+      <div class="landing-nav-actions">
+        <button id="btn-landing-setup" class="btn btn-ghost" type="button">Setup My Stall</button>
+        <button id="btn-landing-demo" class="btn btn-primary" type="button">Explore Demo</button>
+      </div>
+    </nav>
+
+    <header class="hero-section">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <i data-lucide="mic"></i>
+          <span>Voice-First Business Intelligence for India's Food Vendors</span>
+        </div>
+        <h1>Your business.<br>Your voice.<br><span class="text-emerald">Your next smart move.</span></h1>
+        <p class="hero-sub">
+          Built for tea stalls, juice shops, and snack carts. VoiceDhanda doesn't just record bills — it verifies every entry before saving, tracks ingredient price hikes, calculates real daily profit, and tells you what to buy tomorrow.
+        </p>
+        <div class="hero-ctas">
+          <button id="btn-hero-try" class="btn btn-primary btn-lg" type="button">
+            <i data-lucide="play"></i> Try VoiceDhanda
+          </button>
+          <button id="btn-hero-demo" class="btn btn-outline btn-lg" type="button">
+            <i data-lucide="sparkles"></i> Explore Live Demo
+          </button>
+        </div>
+        <p class="hero-footnote">No signup or API keys required to explore • Works in Tamil, Hindi, English &amp; more</p>
+      </div>
+
+      <div class="hero-preview-card">
+        <div class="preview-header">
+          <span class="badge badge-amber">SAMPLE INTERACTION</span>
+          <span class="muted-xs">Raju Tea Stall • Chennai</span>
+        </div>
+        <div class="preview-bubble user-bubble">
+          <i data-lucide="mic"></i>
+          <span>"5 chai aur 3 samosa becha"</span>
+        </div>
+        <div class="preview-receipt">
+          <div class="preview-receipt-row"><span>Chai × 5</span><strong>₹75</strong></div>
+          <div class="preview-receipt-row"><span>Samosa × 3</span><strong>₹45</strong></div>
+          <div class="preview-divider"></div>
+          <div class="preview-receipt-row total"><span>Verified Total (Code)</span><strong>₹120</strong></div>
+        </div>
+        <div class="preview-bubble ai-bubble">
+          <i data-lucide="trending-up"></i>
+          <span><strong>Procurement Insight:</strong> Milk rose 8.3% (₹60 → ₹65/L). Tomorrow is Saturday — buy ~4.5L milk for avg weekend demand.</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="landing-section">
+      <div class="section-heading">
+        <span class="eyebrow">WHY VOICEDHANDA</span>
+        <h2>Not just a digital notebook — a voice-first business analyst</h2>
+      </div>
+      <div class="feature-grid-3">
+        <div class="landing-card">
+          <div class="icon-box"><i data-lucide="shield-check"></i></div>
+          <h3>Noise-Safe Billing</h3>
+          <p>Speaks back every bill and waits for 1-tap or voice confirmation. Totals are always computed in code, never guessed by an AI model.</p>
+        </div>
+        <div class="landing-card">
+          <div class="icon-box"><i data-lucide="package-check"></i></div>
+          <h3>Recipe Stock &amp; Price Alerts</h3>
+          <p>Automatically deducts milk, tea leaves, and oil per confirmed sale, alerts on low stock, and flags supplier price hikes.</p>
+        </div>
+        <div class="landing-card">
+          <div class="icon-box"><i data-lucide="brain-circuit"></i></div>
+          <h3>Tomorrow's Buying Plan</h3>
+          <p>Combines weekday sales averages, current stock, weather, and Indian festivals to recommend exact quantities to buy tomorrow.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section landing-alt">
+      <div class="section-heading">
+        <span class="eyebrow">HOW IT WORKS</span>
+        <h2>Designed for wet hands, busy counters, and noisy streets</h2>
+      </div>
+      <div class="steps-row">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h4>Speak Naturally</h4>
+          <p>Tap-to-talk or say <em>"Hey Dhanda"</em> in Tamil, Hindi, or English.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h4>Verify in 1 Second</h4>
+          <p>Check the deterministic receipt and say <em>"Confirm"</em> or <em>"Change chai to 3"</em>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h4>Know Your Verdict</h4>
+          <p>See net profit against your daily target, with honest margin assumptions.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <h4>Plan Tomorrow</h4>
+          <p>Ask <em>"What should I buy tomorrow?"</em> and get data-backed quantities.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="brand-lockup">
+        <div class="brand-mark">VD</div>
+        <span>VoiceDhanda — Scaler × Wispr Flow "India Runs on Voice"</span>
+      </div>
+      <div class="footer-links">
+        <button id="btn-footer-app" class="btn btn-primary btn-sm" type="button">Open Workspace</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Primary Sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark">VD</div>
+          <div>
+            <div class="brand-name">VoiceDhanda</div>
+            <div id="sidebar-shop-name" class="muted-xs">Raju Tea Stall</div>
+          </div>
+        </div>
+        <span class="badge badge-amber demo-pill">DEMO DATA</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-view="dashboard" type="button"><i data-lucide="layout-dashboard"></i><span data-i18n="navDashboard">Dashboard</span></button>
+        <button class="nav-link" data-view="billing" type="button"><i data-lucide="mic"></i><span data-i18n="navBilling">Voice Billing</span></button>
+        <button class="nav-link" data-view="expenses" type="button"><i data-lucide="receipt"></i><span data-i18n="navExpenses">Expenses &amp; History</span></button>
+        <button class="nav-link" data-view="inventory" type="button"><i data-lucide="boxes"></i><span data-i18n="navInventory">Inventory</span></button>
+        <button class="nav-link" data-view="insights" type="button"><i data-lucide="sparkles"></i><span data-i18n="navInsights">Insights &amp; Buying</span></button>
+        <button class="nav-link" data-view="reports" type="button"><i data-lucide="file-bar-chart"></i><span data-i18n="navReports">Reports</span></button>
+        <button class="nav-link" data-view="assistant" type="button"><i data-lucide="message-square-text"></i><span data-i18n="navAdvisor">AI Advisor</span></button>
+        <button class="nav-link" data-view="settings" type="button"><i data-lucide="settings"></i><span data-i18n="navSettings">Settings</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button id="btn-run-guided-demo" class="btn btn-outline btn-sm full-width" type="button">
+          <i data-lucide="play-circle"></i> Run Guided Demo
+        </button>
+        <button id="btn-back-landing" class="btn btn-ghost btn-sm full-width" type="button">
+          <i data-lucide="arrow-left"></i> Landing Page
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="workspace-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="view-title">Dashboard</h2>
+          <span id="topbar-subtitle" class="muted-xs">Today's overview • Demo Mode</span>
+        </div>
+        <div class="topbar-right">
+          <select id="global-lang-select" class="select-pill" aria-label="Select Language">
+            <option value="hi-IN">Hindi / Hinglish</option>
+            <option value="ta-IN">Tamil (தமிழ்)</option>
+            <option value="en-IN">English (IN)</option>
+            <option value="te-IN">Telugu (తెలుగు)</option>
+            <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+            <option value="bn-IN">Bengali (বাংলা)</option>
+            <option value="mr-IN">Marathi (मराठी)</option>
+          </select>
+          <span id="api-mode-badge" class="badge badge-neutral">Fallback Mode</span>
+        </div>
+      </header>
+
+      <!-- Global Banners -->
+      <div id="offline-banner" class="alert-banner alert-red hidden">
+        <i data-lucide="wifi-off"></i>
+        <span>Offline mode — confirmed bills will queue locally and sync automatically.</span>
+      </div>
+      <div id="low-stock-banner" class="alert-banner alert-amber hidden">
+        <div class="alert-left">
+          <i data-lucide="alert-triangle"></i>
+          <span id="low-stock-banner-text">Low stock detected</span>
+        </div>
+        <button id="btn-banner-inventory" class="btn btn-sm btn-outline" type="button">Restock</button>
+      </div>
+
+      <main class="view-container">
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span class="kpi-label" data-i18n="kpiSales">Today's Sales</span>
+              <strong id="kpi-sales" class="kpi-value">₹0</strong>
+              <span id="kpi-bills-count" class="muted-xs">0 confirmed bills</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label" data-i18n="kpiExpenses">Today's Expenses</span>
+              <strong id="kpi-expenses" class="kpi-value text-red">₹0</strong>
+              <span class="muted-xs" data-i18n="kpiSameDay">Same-day purchases</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label" data-i18n="kpiProfit">Estimated Profit</span>
+              <strong id="kpi-profit" class="kpi-value">₹0</strong>
+              <span id="kpi-verdict-chip" class="badge badge-neutral">Calculating</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label" data-i18n="kpiTarget">Daily Target</span>
+              <strong id="kpi-target" class="kpi-value">₹2,000</strong>
+              <div class="progress-track"><div id="kpi-target-bar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <!-- Guided Demo Strip -->
+          <div id="guided-demo-card" class="card demo-guide-card hidden">
+            <div class="card-header">
+              <div>
+                <span class="badge badge-emerald">JUDGE WALKTHROUGH</span>
+                <h3>2-Minute Guided Demo Flow</h3>
+              </div>
+              <button id="btn-close-guide" class="icon-btn" type="button" aria-label="Close guide"><i data-lucide="x"></i></button>
+            </div>
+            <div class="demo-steps-grid">
+              <button class="demo-step-btn" data-nav="billing" data-phrase="5 chai aur 3 samosa becha">1. Voice Sale ("5 chai, 3 samosa")</button>
+              <button class="demo-step-btn" data-nav="expenses" data-phrase="2 litre doodh 65 rupye kharida">2. Log Expense &amp; Price Alert</button>
+              <button class="demo-step-btn" data-nav="insights">3. Tomorrow's Buying Plan</button>
+              <button class="demo-step-btn" data-nav="assistant">4. Ask AI Business Advisor</button>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>7-Day Sales Trend</h3>
+                <span class="badge badge-neutral">Observed</span>
+              </div>
+              <div id="dash-weekly-chart" class="vbar-chart"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Top Selling Items</h3>
+                <span class="badge badge-neutral">7 Days</span>
+              </div>
+              <div id="dash-top-items" class="hbar-chart"></div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Transactions</h3>
+                <button class="btn btn-ghost btn-sm" data-nav="expenses" type="button">View All</button>
+              </div>
+              <div id="dash-recent-tx" class="stack-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>End-of-Day Verdict</h3>
+                <span class="badge badge-amber">Approximate</span>
+              </div>
+              <p id="dash-verdict-text" class="verdict-copy"></p>
+              <p class="muted-xs" style="margin-top:8px;">
+                Honest assumption: Daily profit treats today's ingredient purchases as same-day expense, even when stock lasts multiple days.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. VOICE BILLING VIEW -->
+        <section id="view-billing" class="view-panel">
+          <div class="billing-layout">
+            <div class="card voice-stage-card">
+              <div class="card-header">
+                <div>
+                  <h3 data-i18n="billingTitle">Voice Billing Counter</h3>
+                  <p class="muted-xs" data-i18n="billingSub">Speak items &amp; quantities. Nothing saves until confirmed.</p>
+                </div>
+                <button id="btn-handsfree" class="btn btn-sm btn-outline" type="button">
+                  <i data-lucide="ear"></i> <span>Hands-Free: OFF</span>
+                </button>
+              </div>
+
+              <div class="mic-center-box">
+                <button id="mic-button" class="mic-btn" type="button" aria-label="Tap to speak">
+                  <i data-lucide="mic"></i>
+                </button>
+                <div id="audio-bars" class="audio-bars hidden" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <p id="mic-status" class="mic-status-text">Tap microphone to speak</p>
+                <span id="mic-timer" class="muted-xs"></span>
+              </div>
+
+              <div class="transcript-box">
+                <span class="kpi-label">Transcript</span>
+                <p id="transcript-text" class="transcript-copy">Tap mic or try a quick command below...</p>
+              </div>
+
+              <div class="quick-chips" id="billing-quick-chips">
+                <button class="chip-btn" data-phrase="5 chai aur 3 samosa becha" type="button">+ 5 Chai, 3 Samosa</button>
+                <button class="chip-btn" data-phrase="2 litre doodh 65 rupye kharida" type="button">+ 2L Milk ₹65</button>
+                <button class="chip-btn" data-phrase="Aaj ka hisaab bata" type="button">Today's Summary</button>
+              </div>
+
+              <form id="text-command-form" class="inline-input-row">
+                <input id="text-command-input" type="text" placeholder="Type voice command fallback (e.g. 2 tea, 1 samosa)..." autocomplete="off">
+                <button class="btn btn-primary" type="submit">Parse</button>
+              </form>
+            </div>
+
+            <div class="card receipt-panel">
+              <div class="card-header">
+                <h3>Draft Receipt Verification</h3>
+                <span class="badge badge-emerald">Code Arithmetic</span>
+              </div>
+              <div id="receipt-empty" class="empty-state">
+                <i data-lucide="receipt"></i>
+                <p>Speak or type an order to preview the itemized receipt here before saving.</p>
+              </div>
+              <div id="receipt-card" class="receipt-box hidden">
+                <div class="receipt-title" id="receipt-type-label">BILL PREVIEW — CONFIRM TO SAVE</div>
+                <div id="receipt-items" class="receipt-rows"></div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-grand-row">
+                  <span>Grand Total</span>
+                  <strong id="receipt-grand-total">₹0</strong>
+                </div>
+                <p class="muted-xs" style="margin-top:8px;">Voice edit: say <em>"change chai to 3"</em>, <em>"cancel last item"</em>, or <em>"confirm"</em>.</p>
+                <div class="receipt-actions">
+                  <button id="btn-confirm-bill" class="btn btn-primary" type="button"><i data-lucide="check"></i> <span data-i18n="btnConfirm">Confirm &amp; Save</span></button>
+                  <button id="btn-cancel-bill" class="btn btn-danger-outline" type="button"><i data-lucide="x"></i> <span data-i18n="btnCancel">Cancel</span></button>
+                </div>
+              </div>
+
+              <div id="advisor-feedback-box" class="advisor-feedback hidden">
+                <div class="card-header">
+                  <span class="kpi-label">Spoken Feedback</span>
+                  <button id="btn-speak-again" class="icon-btn" type="button" title="Speak again"><i data-lucide="volume-2"></i></button>
+                </div>
+                <p id="response-text"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. EXPENSES & HISTORY VIEW -->
+        <section id="view-expenses" class="view-panel">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Log Purchase / Expense</h3>
+                <span class="badge badge-neutral">Price Tracked</span>
+              </div>
+              <form id="manual-expense-form" class="form-stack">
+                <div class="form-row-2">
+                  <label><span>Ingredient</span><input id="exp-name" type="text" placeholder="e.g. milk" required></label>
+                  <label><span>Unit</span>
+                    <select id="exp-unit">
+                      <option value="litre">litre</option>
+                      <option value="kg">kg</option>
+                      <option value="piece">piece</option>
+                      <option value="cylinder">cylinder</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="form-row-2">
+                  <label><span>Quantity</span><input id="exp-qty" type="number" step="0.1" min="0.1" value="5" required></label>
+                  <label><span>Price per unit (₹)</span><input id="exp-price" type="number" step="0.5" min="1" value="60" required></label>
+                </div>
+                <button class="btn btn-primary" type="submit">Preview &amp; Confirm Expense</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Ingredient Price Alerts</h3>
+                <span class="badge badge-amber">Observed</span>
+              </div>
+              <div id="exp-price-alerts" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Transaction History</h3>
+              <div class="filter-bar">
+                <select id="tx-filter-type" class="select-pill">
+                  <option value="all">All</option>
+                  <option value="sale">Sales</option>
+                  <option value="expense">Expenses</option>
+                </select>
+                <input id="tx-filter-date" type="date" class="select-pill">
+                <input id="tx-filter-product" type="text" class="select-pill" placeholder="Search item...">
+              </div>
+            </div>
+            <div id="tx-history-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- 4. INVENTORY VIEW -->
+        <section id="view-inventory" class="view-panel">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Ingredient Stock &amp; Restock Alerts</h3>
+                <span class="badge badge-emerald">Recipe-Linked</span>
+              </div>
+              <div id="inv-stock-list" class="stack-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Food → Ingredient Recipes</h3>
+                <span class="badge badge-neutral">Transparent Math</span>
+              </div>
+              <p class="muted-xs" style="margin-bottom:12px;">Stock is deducted automatically only for configured recipes when a bill is confirmed.</p>
+              <div id="inv-recipes-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. INSIGHTS & SMART PROCUREMENT VIEW -->
+        <section id="view-insights" class="view-panel">
+          <div class="card procurement-hero-card">
+            <div class="card-header">
+              <div>
+                <span class="badge badge-emerald">SMART PROCUREMENT ASSISTANT</span>
+                <h3>What should I buy tomorrow?</h3>
+              </div>
+              <button id="btn-speak-procurement" class="btn btn-sm btn-outline" type="button">
+                <i data-lucide="volume-2"></i> Read Aloud
+              </button>
+            </div>
+            <p id="procurement-summary" class="procurement-copy">Loading tomorrow's buying plan...</p>
+            <div id="procurement-meta" class="meta-chips"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Recommended Purchases</h3>
+                <span class="badge badge-neutral">Calculated</span>
+              </div>
+              <div id="procurement-recs-list" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Particular Day Calculation &amp; Advice</h3>
+                <input id="day-picker" type="date" class="select-pill">
+              </div>
+              <div id="particular-day-metrics" class="mini-kpi-row"></div>
+              <p id="particular-day-advice" class="muted-sm" style="margin-top:10px;"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Upcoming Festivals &amp; Weather Context</h3>
+              <span class="badge badge-amber">Contextual Only</span>
+            </div>
+            <div id="insights-festivals-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- 6. REPORTS VIEW -->
+        <section id="view-reports" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Business Performance Report</h3>
+                <p class="muted-xs">Filter by date range, export CSV, or print summary.</p>
+              </div>
+              <div class="filter-bar">
+                <input id="rep-start" type="date" class="select-pill">
+                <input id="rep-end" type="date" class="select-pill">
+                <button id="btn-run-report" class="btn btn-primary btn-sm" type="button">Generate</button>
+                <button id="btn-export-csv" class="btn btn-outline btn-sm" type="button"><i data-lucide="download"></i> CSV</button>
+                <button id="btn-print-report" class="btn btn-ghost btn-sm" type="button"><i data-lucide="printer"></i> Print</button>
+              </div>
+            </div>
+            <div id="report-kpis" class="kpi-grid" style="margin-top:14px;"></div>
+            <div id="report-table-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- 7. AI ADVISOR VIEW -->
+        <section id="view-assistant" class="view-panel">
+          <div class="card assistant-card">
+            <div class="card-header">
+              <div>
+                <h3>VoiceDhanda Business Advisor</h3>
+                <p class="muted-xs">Answers using your observed sales, stock, and price history — never invents numbers.</p>
+              </div>
+              <span id="assistant-mode-chip" class="badge badge-emerald">Data-Backed</span>
+            </div>
+            <div class="quick-chips">
+              <button class="chip-btn ask-chip" data-q="How much did I earn today?" type="button">How much did I earn today?</button>
+              <button class="chip-btn ask-chip" data-q="What should I buy tomorrow?" type="button">What should I buy tomorrow?</button>
+              <button class="chip-btn ask-chip" data-q="Why is my profit lower?" type="button">Why is my profit lower?</button>
+              <button class="chip-btn ask-chip" data-q="How much milk do I have left?" type="button">How much milk do I have left?</button>
+            </div>
+            <div id="assistant-thread" class="assistant-thread">
+              <div class="chat-msg assistant">
+                <span class="badge badge-neutral">Ready</span>
+                <p>Ask me anything about today's earnings, top-selling items, milk stock, or tomorrow's buying plan.</p>
+              </div>
+            </div>
+            <form id="assistant-form" class="inline-input-row">
+              <input id="assistant-input" type="text" placeholder="Ask your business question..." autocomplete="off">
+              <button class="btn btn-primary" type="submit">Ask</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 8. SETTINGS VIEW -->
+        <section id="view-settings" class="view-panel">
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Business Profile</h3>
+                <button id="btn-open-onboarding" class="btn btn-outline btn-sm" type="button">Launch Onboarding Wizard</button>
+              </div>
+              <form id="setup-form" class="form-stack">
+                <label><span>Business Name</span><input id="setup-shop-name" type="text" required></label>
+                <label><span>City</span><input id="setup-city" type="text" required></label>
+                <label><span>Daily Earning Target (₹)</span><input id="setup-target" type="number" min="100" step="50" required></label>
+                <label><span>Preferred Language</span>
+                  <select id="setup-language">
+                    <option value="hi-IN">Hindi / Hinglish (hi-IN)</option>
+                    <option value="ta-IN">Tamil (ta-IN)</option>
+                    <option value="en-IN">English India (en-IN)</option>
+                    <option value="te-IN">Telugu (te-IN)</option>
+                    <option value="kn-IN">Kannada (kn-IN)</option>
+                    <option value="bn-IN">Bengali (bn-IN)</option>
+                    <option value="mr-IN">Marathi (mr-IN)</option>
+                  </select>
+                </label>
+                <button class="btn btn-primary" type="submit">Save Profile</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Menu Items</h3>
+                <span class="badge badge-neutral">Editable</span>
+              </div>
+              <div id="settings-menu-list" class="stack-list"></div>
+              <form id="add-menu-form" class="inline-input-row" style="margin-top:12px;">
+                <input id="menu-name" type="text" placeholder="Item (e.g. bun_maska)" required>
+                <input id="menu-price" type="number" placeholder="₹" min="1" style="max-width:90px;" required>
+                <button class="btn btn-primary btn-sm" type="submit">Add</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h3>Service &amp; API Key Status</h3></div>
+              <div id="api-keys-status" class="stack-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Demo Mode Controls</h3>
+                <span class="badge badge-amber">DEMO DATA</span>
+              </div>
+              <p class="muted-sm">All pre-loaded 14-day figures are clearly labeled sample data for Raju Tea Stall. Reset anytime to restore the original demo state.</p>
+              <button id="btn-reset-demo" class="btn btn-danger-outline" type="button" style="margin-top:12px;">
+                <i data-lucide="rotate-ccw"></i> Reset Demo Data
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button class="mnav-btn active" data-view="dashboard" type="button"><i data-lucide="layout-dashboard"></i><span>Home</span></button>
+      <button class="mnav-btn" data-view="billing" type="button"><i data-lucide="mic"></i><span>Bill</span></button>
+      <button class="mnav-btn" data-view="expenses" type="button"><i data-lucide="receipt"></i><span>Expenses</span></button>
+      <button class="mnav-btn" data-view="insights" type="button"><i data-lucide="sparkles"></i><span>Insights</span></button>
+      <button class="mnav-btn" data-view="assistant" type="button"><i data-lucide="message-square-text"></i><span>Advisor</span></button>
+    </nav>
+  </div>
+
+  <!-- ==================== ONBOARDING MODAL ==================== -->
+  <div id="onboarding-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onb-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="onb-step-label" class="badge badge-emerald">Step 1 of 4</span>
+          <h3 id="onb-title">Set up your stall in 60 seconds</h3>
+        </div>
+        <button id="btn-skip-onboarding" class="btn btn-ghost btn-sm" type="button">Skip &amp; Use Demo</button>
+      </div>
+      <div id="onb-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="btn-onb-prev" class="btn btn-outline btn-sm" type="button">Back</button>
+        <button id="btn-onb-next" class="btn btn-primary btn-sm" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js?v=4"></script>
+</body>
+</html>
