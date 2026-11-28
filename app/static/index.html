@@ -251,14 +251,14 @@
           <div class="two-col-grid">
             <div class="card">
               <div class="card-header">
-                <h3>7-Day Sales Trend</h3>
+                <h3 data-i18n="dash7DayTitle">7-Day Sales Trend</h3>
                 <span class="badge badge-neutral">Observed</span>
               </div>
               <div id="dash-weekly-chart" class="vbar-chart"></div>
             </div>
             <div class="card">
               <div class="card-header">
-                <h3>Top Selling Items</h3>
+                <h3 data-i18n="dashTopTitle">Top Selling Items</h3>
                 <span class="badge badge-neutral">7 Days</span>
               </div>
               <div id="dash-top-items" class="hbar-chart"></div>
@@ -268,14 +268,14 @@
           <div class="two-col-grid">
             <div class="card">
               <div class="card-header">
-                <h3>Recent Transactions</h3>
-                <button class="btn btn-ghost btn-sm" data-nav="expenses" type="button">View All</button>
+                <h3 data-i18n="dashRecentTitle">Recent Transactions</h3>
+                <button class="btn btn-ghost btn-sm" data-nav="expenses" type="button" data-i18n="btnViewAll">View All</button>
               </div>
               <div id="dash-recent-tx" class="stack-list"></div>
             </div>
             <div class="card">
               <div class="card-header">
-                <h3>End-of-Day Verdict</h3>
+                <h3 data-i18n="dashVerdictTitle">End-of-Day Verdict</h3>
                 <span class="badge badge-amber">Approximate</span>
               </div>
               <p id="dash-verdict-text" class="verdict-copy"></p>
@@ -368,13 +368,13 @@
           <div class="two-col-grid">
             <div class="card">
               <div class="card-header">
-                <h3>Log Purchase / Expense</h3>
+                <h3 data-i18n="expLogTitle">Log Purchase / Expense</h3>
                 <span class="badge badge-neutral">Price Tracked</span>
               </div>
               <form id="manual-expense-form" class="form-stack">
                 <div class="form-row-2">
-                  <label><span>Ingredient</span><input id="exp-name" type="text" placeholder="e.g. milk" required></label>
-                  <label><span>Unit</span>
+                  <label><span data-i18n="lblIngredient">Ingredient</span><input id="exp-name" type="text" placeholder="e.g. milk" required></label>
+                  <label><span data-i18n="lblUnit">Unit</span>
                     <select id="exp-unit">
                       <option value="litre">litre</option>
                       <option value="kg">kg</option>
@@ -384,16 +384,16 @@
                   </label>
                 </div>
                 <div class="form-row-2">
-                  <label><span>Quantity</span><input id="exp-qty" type="number" step="0.1" min="0.1" value="5" required></label>
-                  <label><span>Price per unit (₹)</span><input id="exp-price" type="number" step="0.5" min="1" value="60" required></label>
+                  <label><span data-i18n="lblQty">Quantity</span><input id="exp-qty" type="number" step="0.1" min="0.1" value="5" required></label>
+                  <label><span data-i18n="lblPriceUnit">Price per unit (₹)</span><input id="exp-price" type="number" step="0.5" min="1" value="60" required></label>
                 </div>
-                <button class="btn btn-primary" type="submit">Preview &amp; Confirm Expense</button>
+                <button class="btn btn-primary" type="submit" data-i18n="btnPreviewExp">Preview &amp; Confirm Expense</button>
               </form>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h3>Ingredient Price Alerts</h3>
+                <h3 data-i18n="expPriceAlertsTitle">Ingredient Price Alerts</h3>
                 <span class="badge badge-amber">Observed</span>
               </div>
               <div id="exp-price-alerts" class="stack-list"></div>
@@ -402,7 +402,7 @@
 
           <div class="card">
             <div class="card-header">
-              <h3>Transaction History</h3>
+              <h3 data-i18n="txHistoryTitle">Transaction History</h3>
               <div class="filter-bar">
                 <select id="tx-filter-type" class="select-pill">
                   <option value="all">All</option>
@@ -422,14 +422,14 @@
           <div class="two-col-grid">
             <div class="card">
               <div class="card-header">
-                <h3>Ingredient Stock &amp; Restock Alerts</h3>
+                <h3 data-i18n="invStockTitle">Ingredient Stock &amp; Restock Alerts</h3>
                 <span class="badge badge-emerald">Recipe-Linked</span>
               </div>
               <div id="inv-stock-list" class="stack-list"></div>
             </div>
             <div class="card">
               <div class="card-header">
-                <h3>Food → Ingredient Recipes</h3>
+                <h3 data-i18n="invRecipesTitle">Food → Ingredient Recipes</h3>
                 <span class="badge badge-neutral">Transparent Math</span>
               </div>
               <p class="muted-xs" style="margin-bottom:12px;">Stock is deducted automatically only for configured recipes when a bill is confirmed.</p>
@@ -468,10 +468,10 @@
             <div class="card-header">
               <div>
                 <span class="badge badge-emerald">SMART PROCUREMENT ASSISTANT</span>
-                <h3>What should I buy tomorrow?</h3>
+                <h3 data-i18n="procTitle">What should I buy tomorrow?</h3>
               </div>
               <button id="btn-speak-procurement" class="btn btn-sm btn-outline" type="button">
-                <i data-lucide="volume-2"></i> Read Aloud
+                <i data-lucide="volume-2"></i> <span data-i18n="btnReadAloud">Read Aloud</span>
               </button>
             </div>
             <p id="procurement-summary" class="procurement-copy">Loading tomorrow's buying plan...</p>
@@ -481,7 +481,7 @@
           <div class="two-col-grid">
             <div class="card">
               <div class="card-header">
-                <h3>Recommended Purchases</h3>
+                <h3 data-i18n="procRecsTitle">Recommended Purchases</h3>
                 <span class="badge badge-neutral">Calculated</span>
               </div>
               <div id="procurement-recs-list" class="stack-list"></div>
@@ -489,7 +489,7 @@
 
             <div class="card">
               <div class="card-header">
-                <h3>Particular Day Calculation &amp; Advice</h3>
+                <h3 data-i18n="dayCalcTitle">Particular Day Calculation &amp; Advice</h3>
                 <input id="day-picker" type="date" class="select-pill">
               </div>
               <div id="particular-day-metrics" class="mini-kpi-row"></div>
@@ -511,13 +511,13 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h3>Business Performance Report</h3>
-                <p class="muted-xs">Filter by date range, export CSV, or print summary.</p>
+                <h3 data-i18n="repTitle">Business Performance Report</h3>
+                <p class="muted-xs" data-i18n="repSub">Filter by date range, export CSV, or print summary.</p>
               </div>
               <div class="filter-bar">
                 <input id="rep-start" type="date" class="select-pill">
                 <input id="rep-end" type="date" class="select-pill">
-                <button id="btn-run-report" class="btn btn-primary btn-sm" type="button">Generate</button>
+                <button id="btn-run-report" class="btn btn-primary btn-sm" type="button" data-i18n="btnGenerate">Generate</button>
                 <button id="btn-export-csv" class="btn btn-outline btn-sm" type="button"><i data-lucide="download"></i> CSV</button>
                 <button id="btn-print-report" class="btn btn-ghost btn-sm" type="button"><i data-lucide="printer"></i> Print</button>
               </div>
@@ -532,26 +532,26 @@
           <div class="card assistant-card">
             <div class="card-header">
               <div>
-                <h3>VoiceDhanda Business Advisor</h3>
-                <p class="muted-xs">Answers using your observed sales, stock, and price history — never invents numbers.</p>
+                <h3 data-i18n="advTitle">VoiceDhanda Business Advisor</h3>
+                <p class="muted-xs" data-i18n="advSub">Answers using your observed sales, stock, and price history — never invents numbers.</p>
               </div>
               <span id="assistant-mode-chip" class="badge badge-emerald">Data-Backed</span>
             </div>
-            <div class="quick-chips">
-              <button class="chip-btn ask-chip" data-q="How much did I earn today?" type="button">How much did I earn today?</button>
-              <button class="chip-btn ask-chip" data-q="What should I buy tomorrow?" type="button">What should I buy tomorrow?</button>
-              <button class="chip-btn ask-chip" data-q="Why is my profit lower?" type="button">Why is my profit lower?</button>
-              <button class="chip-btn ask-chip" data-q="How much milk do I have left?" type="button">How much milk do I have left?</button>
+            <div class="quick-chips" id="assistant-quick-chips">
+              <button class="chip-btn ask-chip" data-q="How much did I earn today?" type="button" data-i18n="askEarn">How much did I earn today?</button>
+              <button class="chip-btn ask-chip" data-q="What should I buy tomorrow?" type="button" data-i18n="askBuy">What should I buy tomorrow?</button>
+              <button class="chip-btn ask-chip" data-q="Why is my profit lower?" type="button" data-i18n="askWhy">Why is my profit lower?</button>
+              <button class="chip-btn ask-chip" data-q="How much milk do I have left?" type="button" data-i18n="askMilk">How much milk do I have left?</button>
             </div>
             <div id="assistant-thread" class="assistant-thread">
               <div class="chat-msg assistant">
                 <span class="badge badge-neutral">Ready</span>
-                <p>Ask me anything about today's earnings, top-selling items, milk stock, or tomorrow's buying plan.</p>
+                <p data-i18n="advWelcome">Ask me anything about today's earnings, top-selling items, milk stock, or tomorrow's buying plan.</p>
               </div>
             </div>
             <form id="assistant-form" class="inline-input-row">
               <input id="assistant-input" type="text" placeholder="Ask your business question..." autocomplete="off">
-              <button class="btn btn-primary" type="submit">Ask</button>
+              <button class="btn btn-primary" type="submit" data-i18n="btnAsk">Ask</button>
             </form>
           </div>
         </section>
@@ -561,14 +561,14 @@
           <div class="two-col-grid">
             <div class="card">
               <div class="card-header">
-                <h3>Business Profile</h3>
+                <h3 data-i18n="setProfileTitle">Business Profile</h3>
                 <button id="btn-open-onboarding" class="btn btn-outline btn-sm" type="button">Launch Onboarding Wizard</button>
               </div>
               <form id="setup-form" class="form-stack">
-                <label><span>Business Name</span><input id="setup-shop-name" type="text" required></label>
-                <label><span>City</span><input id="setup-city" type="text" required></label>
-                <label><span>Daily Earning Target (₹)</span><input id="setup-target" type="number" min="100" step="50" required></label>
-                <label><span>Preferred Language</span>
+                <label><span data-i18n="lblBizName">Business Name</span><input id="setup-shop-name" type="text" required></label>
+                <label><span data-i18n="lblCity">City</span><input id="setup-city" type="text" required></label>
+                <label><span data-i18n="lblTarget">Daily Earning Target (₹)</span><input id="setup-target" type="number" min="100" step="50" required></label>
+                <label><span data-i18n="lblLang">Preferred Language</span>
                   <select id="setup-language">
                     <option value="hi-IN">Hindi / Hinglish (hi-IN)</option>
                     <option value="ta-IN">Tamil (ta-IN)</option>
@@ -619,11 +619,11 @@
 
     <!-- Mobile Bottom Nav -->
     <nav class="mobile-nav" aria-label="Mobile Navigation">
-      <button class="mnav-btn active" data-view="dashboard" type="button"><i data-lucide="layout-dashboard"></i><span>Home</span></button>
-      <button class="mnav-btn" data-view="billing" type="button"><i data-lucide="mic"></i><span>Bill</span></button>
-      <button class="mnav-btn" data-view="expenses" type="button"><i data-lucide="receipt"></i><span>Expenses</span></button>
-      <button class="mnav-btn" data-view="insights" type="button"><i data-lucide="sparkles"></i><span>Insights</span></button>
-      <button class="mnav-btn" data-view="assistant" type="button"><i data-lucide="message-square-text"></i><span>Advisor</span></button>
+      <button class="mnav-btn active" data-view="dashboard" type="button"><i data-lucide="layout-dashboard"></i><span data-i18n="navDashboard">Home</span></button>
+      <button class="mnav-btn" data-view="billing" type="button"><i data-lucide="mic"></i><span data-i18n="navBilling">Bill</span></button>
+      <button class="mnav-btn" data-view="expenses" type="button"><i data-lucide="receipt"></i><span data-i18n="navExpenses">Expenses</span></button>
+      <button class="mnav-btn" data-view="insights" type="button"><i data-lucide="sparkles"></i><span data-i18n="navInsights">Insights</span></button>
+      <button class="mnav-btn" data-view="assistant" type="button"><i data-lucide="message-square-text"></i><span data-i18n="navAdvisor">Advisor</span></button>
     </nav>
   </div>
 
@@ -645,6 +645,6 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js?v=5"></script>
+  <script src="/static/js/app.js?v=6"></script>
 </body>
 </html>

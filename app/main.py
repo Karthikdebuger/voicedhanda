@@ -400,12 +400,14 @@ async def api_reports_csv(start: Optional[str] = None, end: Optional[str] = None
 
 
 @app.get("/api/procurement")
-async def api_procurement():
+async def api_procurement(language: Optional[str] = None):
     tomorrow = datetime.now() + timedelta(days=1)
     tomorrow_name = tomorrow.strftime("%A")
     weekday_stats = await get_weekday_averages(tomorrow.weekday())
     inventory = await get_today_ingredient_usage()
     vendor = await get_or_create_vendor()
+    if language:
+        vendor["language"] = language
     weather = await get_weather(vendor.get("lat"), vendor.get("lon"))
     festivals = get_upcoming_festivals()
     price_changes = await get_price_changes()
@@ -422,6 +424,8 @@ async def api_assistant(payload: AssistantRequest):
     inventory = await get_today_ingredient_usage()
     price_changes = await get_price_changes()
     vendor = await get_or_create_vendor()
+    if payload.language:
+        vendor["language"] = payload.language
     tomorrow = datetime.now() + timedelta(days=1)
     weekday_stats = await get_weekday_averages(tomorrow.weekday())
     weather = await get_weather(vendor.get("lat"), vendor.get("lon"))

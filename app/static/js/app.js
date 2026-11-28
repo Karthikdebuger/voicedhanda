@@ -22,6 +22,18 @@ const UI_STRINGS = {
     btnConfirm: "Confirm & Save", btnCancel: "Cancel", micTap: "Bolne ke liye mic dabayein",
     micListening: "Sun raha hoon... Poora bolein (rokne ke liye tap karein)",
     inputPlaceholder: "Ya yahan type karein (e.g. 5 chai aur 3 samosa becha)...", parseBtn: "Bhejein",
+    dash7DayTitle: "7-Din ki Bikri", dashTopTitle: "Sabse Zyada Bikne Wale Items", dashRecentTitle: "Haal ke Bills & Kharch",
+    dashVerdictTitle: "Aaj ka Munafa Verdict", btnViewAll: "Sab Dekhein",
+    expLogTitle: "Kharcha / Kharidari Likhein", lblIngredient: "Samaan", lblUnit: "Unit", lblQty: "Matra", lblPriceUnit: "Rate (₹)",
+    btnPreviewExp: "Kharcha Preview & Confirm", expPriceAlertsTitle: "Rate Badhne ke Alerts", txHistoryTitle: "Sabhi Transactions",
+    invStockTitle: "Stock aur Restock Alerts", invRecipesTitle: "Khane ki Recipes",
+    procTitle: "Kal ke liye kya kharidein?", btnReadAloud: "Sunayein", procRecsTitle: "Kharidne ki Salah",
+    dayCalcTitle: "Kisi bhi Din ka Hisaab", repTitle: "Vyapar Report", repSub: "Date range chunein, CSV download ya print karein.",
+    btnGenerate: "Report Banayein", advTitle: "VoiceDhanda Business Advisor",
+    advSub: "Aapke asli sales aur stock data par adharit salah.", advWelcome: "Aaj ki kamai, milk stock, ya kal ki kharidari ke bare mein poochein.",
+    btnAsk: "Poochein", askEarn: "Aaj kitni kamai hui?", askBuy: "Kal kya kharidna hai?", askWhy: "Munafa kam kyun hai?", askMilk: "Kitna doodh bacha hai?",
+    setProfileTitle: "Dukaan ki Jankari", lblBizName: "Dukaan ka Naam", lblCity: "Shehar", lblTarget: "Rozana Target (₹)", lblLang: "Bhasha",
+    restockedMsg: (ing, qty, unit) => `${ing} restock ho gaya: ab ${qty} ${unit} hai.`,
   },
   'ta-IN': {
     billPreview: (t) => `பில் மொத்தம் ${t} ரூபாய். உறுதிப்படுத்த Confirm சொல்லவும்.`,
@@ -46,6 +58,18 @@ const UI_STRINGS = {
     btnConfirm: 'உறுதிப்படுத்தி சேமி', btnCancel: 'ரத்து செய்', micTap: 'பேச மைக்கைத் தட்டவும்',
     micListening: 'கேட்கிறது... முழுமையாகப் பேசுங்கள் (நிறுத்த தட்டவும்)',
     inputPlaceholder: 'அல்லது இங்கே தட்டச்சு செய்யவும் (எ.கா. 5 டீ 3 சமோசா)...', parseBtn: 'அனுப்பு',
+    dash7DayTitle: '7-நாள் விற்பனை போக்கு', dashTopTitle: 'அதிகம் விற்பனையானவை', dashRecentTitle: 'சமீபத்திய பரிவர்த்தனைகள்',
+    dashVerdictTitle: 'இன்றைய லாப முடிவு', btnViewAll: 'அனைத்தையும் பார்',
+    expLogTitle: 'செலவு / கொள்முதல் பதிவு', lblIngredient: 'பொருள்', lblUnit: 'அலகு', lblQty: 'அளவு', lblPriceUnit: 'விலை (₹)',
+    btnPreviewExp: 'செலவை சரிபார்த்து சேமி', expPriceAlertsTitle: 'விலை உயர்வு எச்சரிக்கை', txHistoryTitle: 'பரிவர்த்தனை வரலாறு',
+    invStockTitle: 'சரக்கு & இருப்பு எச்சரிக்கை', invRecipesTitle: 'உணவு → பொருட்கள் செய்முறை',
+    procTitle: 'நாளை என்ன வாங்க வேண்டும்?', btnReadAloud: 'ஒலிக்கவும்', procRecsTitle: 'வாங்க வேண்டியவை',
+    dayCalcTitle: 'குறிப்பிட்ட நாள் கணக்கு & ஆலோசனை', repTitle: 'வணிக செயல்திறன் அறிக்கை', repSub: 'தேதியைத் தேர்ந்தெடுத்து CSV அல்லது Print எடுக்கவும்.',
+    btnGenerate: 'உருவாக்கு', advTitle: 'VoiceDhanda வணிக ஆலோசகர்',
+    advSub: 'உங்கள் விற்பனை மற்றும் இருப்பு தரவுகளின் அடிப்படையில் பதில் அளிக்கிறது.', advWelcome: 'இன்றைய வருமானம், பால் இருப்பு, அல்லது நாளைய கொள்முதல் பற்றி கேளுங்கள்.',
+    btnAsk: 'கேள்', askEarn: 'இன்று எவ்வளவு வருமானம்?', askBuy: 'நாளை என்ன வாங்க வேண்டும்?', askWhy: 'லாபம் ஏன் குறைவு?', askMilk: 'எவ்வளவு பால் உள்ளது?',
+    setProfileTitle: 'கடை விவரம்', lblBizName: 'கடை பெயர்', lblCity: 'நகரம்', lblTarget: 'தினசரி இலக்கு (₹)', lblLang: 'மொழி',
+    restockedMsg: (ing, qty, unit) => `${ing} இருப்பு சேர்க்கப்பட்டது: தற்போது ${qty} ${unit}.`,
   },
   'kn-IN': {
     billPreview: (t) => `ಬಿಲ್ ಒಟ್ಟು ${t} ರೂಪಾಯಿ. ದೃಢೀಕರಿಸಲು Confirm ಹೇಳಿ.`,
@@ -70,6 +94,18 @@ const UI_STRINGS = {
     btnConfirm: 'ದೃಢೀಕರಿಸಿ ಮತ್ತು ಉಳಿಸಿ', btnCancel: 'ರದ್ದುಮಾಡಿ', micTap: 'ಮಾತನಾಡಲು ಮೈಕ್ ಒತ್ತಿ',
     micListening: 'ಕೇಳುತ್ತಿದೆ... ಪೂರ್ತಿ ಮಾತನಾಡಿ (ನಿಲ್ಲಿಸಲು ಒತ್ತಿ)',
     inputPlaceholder: 'ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ (ಉದಾ. 5 ಚಹಾ 3 ಸಮೋಸಾ)...', parseBtn: 'ಕಳುಹಿಸಿ',
+    dash7DayTitle: '7-ದಿನದ ಮಾರಾಟ ಪ್ರವೃತ್ತಿ', dashTopTitle: 'ಹೆಚ್ಚು ಮಾರಾಟವಾಗುವ ವಸ್ತುಗಳು', dashRecentTitle: 'ಇತ್ತೀಚಿನ ವಹಿವಾಟುಗಳು',
+    dashVerdictTitle: 'ಇಂದಿನ ಲಾಭದ ತೀರ್ಪು', btnViewAll: 'ಎಲ್ಲ ನೋಡಿ',
+    expLogTitle: 'ಖರ್ಚು / ಖರೀದಿ ದಾಖಲಿಸಿ', lblIngredient: 'ಪದಾರ್ಥ', lblUnit: 'ಘಟಕ', lblQty: 'ಪ್ರಮಾಣ', lblPriceUnit: 'ದರ (₹)',
+    btnPreviewExp: 'ಖರ್ಚು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಉಳಿಸಿ', expPriceAlertsTitle: 'ಬೆಲೆ ಏರಿಕೆ ಎಚ್ಚರಿಕೆಗಳು', txHistoryTitle: 'ವಹಿವಾಟು ಇತಿಹಾಸ',
+    invStockTitle: 'ದಾಸ್ತಾನು ಮತ್ತು ಮರುಪೂರಣ ಎಚ್ಚರಿಕೆ', invRecipesTitle: 'ಆಹಾರ → ಪದಾರ್ಥ ಪಾಕವಿಧಾನ',
+    procTitle: 'ನಾಳೆ ಏನು ಖರೀದಿಸಬೇಕು?', btnReadAloud: 'ಓದಿ ಹೇಳಿ', procRecsTitle: 'ಶಿಫಾರಸು ಮಾಡಿದ ಖರೀದಿಗಳು',
+    dayCalcTitle: 'ನಿರ್ದಿಷ್ಟ ದಿನದ ಲೆಕ್ಕ ಮತ್ತು ಸಲಹೆ', repTitle: 'ವ್ಯಾಪಾರ ವರದಿ', repSub: 'ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ CSV ಡೌನ್‌ಲೋಡ್ ಅಥವಾ Print ಮಾಡಿ.',
+    btnGenerate: 'ರಚಿಸಿ', advTitle: 'VoiceDhanda ವ್ಯಾಪಾರ ಸಲಹೆಗಾರ',
+    advSub: 'ನಿಮ್ಮ ನೈಜ ಮಾರಾಟ ಮತ್ತು ದಾಸ್ತಾನು ಆಧಾರಿತ ಉತ್ತರಗಳು.', advWelcome: 'ಇಂದಿನ ಗಳಿಕೆ, ಹಾಲು ದಾಸ್ತಾನು, ಅಥವಾ ನಾಳೆಯ ಖರೀದಿ ಬಗ್ಗೆ ಕೇಳಿ.',
+    btnAsk: 'ಕೇಳಿ', askEarn: 'ಇಂದು ಎಷ್ಟು ಗಳಿಸಿದೆ?', askBuy: 'ನಾಳೆ ಏನು ಖರೀದಿಸಬೇಕು?', askWhy: 'ಲಾಭ ಏಕೆ ಕಡಿಮೆ?', askMilk: 'ಎಷ್ಟು ಹಾಲು ಉಳಿದಿದೆ?',
+    setProfileTitle: 'ವ್ಯಾಪಾರ ವಿವರ', lblBizName: 'ಅಂಗಡಿ ಹೆಸರು', lblCity: 'ನಗರ', lblTarget: 'ದೈನಂದಿನ ಗುರಿ (₹)', lblLang: 'ಭಾಷೆ',
+    restockedMsg: (ing, qty, unit) => `${ing} ಮರುಪೂರಣವಾಗಿದೆ: ಈಗ ${qty} ${unit} ಇದೆ.`,
   },
   'te-IN': {
     billPreview: (t) => `బిల్ మొత్తం ${t} రూపాయలు. Confirm చెప్పండి.`,
@@ -94,6 +130,18 @@ const UI_STRINGS = {
     btnConfirm: 'నిర్ధారించి సేవ్ చేయి', btnCancel: 'రద్దు చేయి', micTap: 'మాట్లాడటానికి మైక్ నొక్కండి',
     micListening: 'వింటున్నాను... పూర్తిగా మాట్లాడండి (ఆపడానికి నొక్కండి)',
     inputPlaceholder: 'లేదా ఇక్కడ టైప్ చేయండి (ఉదా. 5 టీ 3 సమోసా)...', parseBtn: 'పంపు',
+    dash7DayTitle: '7-రోజుల అమ్మకాలు', dashTopTitle: 'ఎక్కువగా అమ్ముడయ్యేవి', dashRecentTitle: 'ఇటీవలి లావాదేవీలు',
+    dashVerdictTitle: 'నేటి లాభం తీర్పు', btnViewAll: 'అన్నీ చూడండి',
+    expLogTitle: 'ఖర్చు నమోదు చేయండి', lblIngredient: 'పదార్థం', lblUnit: 'యూనిట్', lblQty: 'పరిమాణం', lblPriceUnit: 'ధర (₹)',
+    btnPreviewExp: 'ఖర్చు సేవ్ చేయండి', expPriceAlertsTitle: 'ధర పెరుగుదల హెచ్చరికలు', txHistoryTitle: 'లావాదేవీ చరిత్ర',
+    invStockTitle: 'స్టాక్ & రీస్టాక్ హెచ్చరికలు', invRecipesTitle: 'వంటకం → పదార్థాలు',
+    procTitle: 'రేపు ఏమి కొనాలి?', btnReadAloud: 'వినండి', procRecsTitle: 'కొనుగోలు సిఫార్సులు',
+    dayCalcTitle: 'నిర్దిష్ట రోజు లెక్క & సలహా', repTitle: 'వ్యాపార నివేదిక', repSub: 'తేదీ ఎంచుకుని CSV లేదా Print తీసుకోండి.',
+    btnGenerate: 'రూపొందించు', advTitle: 'VoiceDhanda వ్యాపార సలహాదారు',
+    advSub: 'మీ అమ్మకాలు మరియు స్టాక్ ఆధారంగా సమాధానాలు.', advWelcome: 'నేటి ఆదాయం, పాలు స్టాక్, లేదా రేపటి కొనుగోలు గురించి అడగండి.',
+    btnAsk: 'అడుగు', askEarn: 'ఈ రోజు ఎంత సంపాదించాను?', askBuy: 'రేపు ఏమి కొనాలి?', askWhy: 'లాభం ఎందుకు తగ్గింది?', askMilk: 'పాలు ఎంత మిగిలాయి?',
+    setProfileTitle: 'వ్యాపార వివరాలు', lblBizName: 'షాప్ పేరు', lblCity: 'నగరం', lblTarget: 'రోజువారీ లక్ష్యం (₹)', lblLang: 'భాష',
+    restockedMsg: (ing, qty, unit) => `${ing} రీస్టాక్ అయింది: ఇప్పుడు ${qty} ${unit}.`,
   },
   'en-IN': {
     billPreview: (t) => `Bill total is ${t} rupees. Say confirm or tap Confirm.`,
@@ -118,6 +166,18 @@ const UI_STRINGS = {
     btnConfirm: 'Confirm & Save', btnCancel: 'Cancel', micTap: 'Tap microphone to speak',
     micListening: 'Listening... Speak your full sentence (tap to stop)',
     inputPlaceholder: 'Type voice command fallback (e.g. 2 tea, 1 samosa)...', parseBtn: 'Parse',
+    dash7DayTitle: '7-Day Sales Trend', dashTopTitle: 'Top Selling Items', dashRecentTitle: 'Recent Transactions',
+    dashVerdictTitle: 'End-of-Day Verdict', btnViewAll: 'View All',
+    expLogTitle: 'Log Purchase / Expense', lblIngredient: 'Ingredient', lblUnit: 'Unit', lblQty: 'Quantity', lblPriceUnit: 'Price per unit (₹)',
+    btnPreviewExp: 'Preview & Confirm Expense', expPriceAlertsTitle: 'Ingredient Price Alerts', txHistoryTitle: 'Transaction History',
+    invStockTitle: 'Ingredient Stock & Restock Alerts', invRecipesTitle: 'Food → Ingredient Recipes',
+    procTitle: 'What should I buy tomorrow?', btnReadAloud: 'Read Aloud', procRecsTitle: 'Recommended Purchases',
+    dayCalcTitle: 'Particular Day Calculation & Advice', repTitle: 'Business Performance Report', repSub: 'Filter by date range, export CSV, or print summary.',
+    btnGenerate: 'Generate', advTitle: 'VoiceDhanda Business Advisor',
+    advSub: 'Answers using your observed sales, stock, and price history — never invents numbers.', advWelcome: "Ask me anything about today's earnings, top-selling items, milk stock, or tomorrow's buying plan.",
+    btnAsk: 'Ask', askEarn: 'How much did I earn today?', askBuy: 'What should I buy tomorrow?', askWhy: 'Why is my profit lower?', askMilk: 'How much milk do I have left?',
+    setProfileTitle: 'Business Profile', lblBizName: 'Business Name', lblCity: 'City', lblTarget: 'Daily Earning Target (₹)', lblLang: 'Preferred Language',
+    restockedMsg: (ing, qty, unit) => `Restocked ${ing}: now ${qty} ${unit}.`,
   },
   'bn-IN': {
     billPreview: (t) => `বিল মোট ${t} টাকা। নিশ্চিত করতে Confirm বলুন।`,
@@ -142,6 +202,18 @@ const UI_STRINGS = {
     btnConfirm: 'নিশ্চিত ও সেভ', btnCancel: 'বাতিল', micTap: 'কথা বলতে মাইক চাপুন',
     micListening: 'শুনছি... পুরো কথা বলুন (থামাতে চাপুন)',
     inputPlaceholder: 'অথবা এখানে টাইপ করুন (যেমন 5 চা 3 সমোসা)...', parseBtn: 'পাঠান',
+    dash7DayTitle: '৭-দিনের বিক্রির ধারা', dashTopTitle: 'সেরা বিক্রিত আইটেম', dashRecentTitle: 'সাম্প্রতিক লেনদেন',
+    dashVerdictTitle: 'আজকের লাভের হিসাব', btnViewAll: 'সব দেখুন',
+    expLogTitle: 'খরচ / কেনাকাটা লিখুন', lblIngredient: 'উপাদান', lblUnit: 'একক', lblQty: 'পরিমাণ', lblPriceUnit: 'দাম (₹)',
+    btnPreviewExp: 'খরচ যাচাই ও সেভ', expPriceAlertsTitle: 'দাম বৃদ্ধির সতর্কতা', txHistoryTitle: 'লেনদেনের ইতিহাস',
+    invStockTitle: 'স্টক ও রিস্টক সতর্কতা', invRecipesTitle: 'খাবার → উপাদান রেসিপি',
+    procTitle: 'আগামীকাল কী কিনবেন?', btnReadAloud: 'শুনুন', procRecsTitle: 'কেনার পরামর্শ',
+    dayCalcTitle: 'নির্দিষ্ট দিনের হিসাব ও পরামর্শ', repTitle: 'ব্যবসার রিপোর্ট', repSub: 'তারিখ বেছে নিয়ে CSV বা Print নিন।',
+    btnGenerate: 'তৈরি করুন', advTitle: 'VoiceDhanda ব্যবসায়িক উপদেষ্টা',
+    advSub: 'আপনার আসল বিক্রি ও স্টকের তথ্যের ওপর ভিত্তি করে উত্তর।', advWelcome: 'আজকের আয়, দুধের স্টক, বা আগামীকালের কেনাকাটা সম্পর্কে জিজ্ঞাসা করুন।',
+    btnAsk: 'জিজ্ঞাসা', askEarn: 'আজ কত আয় হয়েছে?', askBuy: 'কাল কী কিনব?', askWhy: 'লাভ কম কেন?', askMilk: 'কতটা দুধ আছে?',
+    setProfileTitle: 'দোকানের তথ্য', lblBizName: 'দোকানের নাম', lblCity: 'শহর', lblTarget: 'দৈনিক লক্ষ্য (₹)', lblLang: 'ভাষা',
+    restockedMsg: (ing, qty, unit) => `${ing} রিস্টক হয়েছে: এখন ${qty} ${unit}।`,
   },
   'mr-IN': {
     billPreview: (t) => `बिल एकूण ${t} रुपये. खात्री करण्यासाठी Confirm म्हणा.`,
@@ -166,6 +238,18 @@ const UI_STRINGS = {
     btnConfirm: 'खात्री करा आणि सेव्ह करा', btnCancel: 'रद्द करा', micTap: 'बोलण्यासाठी माइक दाबा',
     micListening: 'ऐकत आहे... पूर्ण बोला (थांबवण्यासाठी दाबा)',
     inputPlaceholder: 'किंवा येथे टाइप करा (उदा. 5 चहा 3 समोसा)...', parseBtn: 'पाठवा',
+    dash7DayTitle: '७-दिवसांची विक्री', dashTopTitle: 'सर्वाधिक विकले जाणारे पदार्थ', dashRecentTitle: 'अलीकडील व्यवहार',
+    dashVerdictTitle: 'आजचा नफा अंदाज', btnViewAll: 'सर्व पहा',
+    expLogTitle: 'खर्च / खरेदी नोंदवा', lblIngredient: 'साहित्य', lblUnit: 'एकक', lblQty: 'प्रमाण', lblPriceUnit: 'दर (₹)',
+    btnPreviewExp: 'खर्च तपासून सेव्ह करा', expPriceAlertsTitle: 'भाववाढ इशारे', txHistoryTitle: 'व्यवहारांचा इतिहास',
+    invStockTitle: 'साठा आणि रीस्टॉक इशारे', invRecipesTitle: 'पदार्थ → साहित्य पाककृती',
+    procTitle: 'उद्या काय खरेदी करावे?', btnReadAloud: 'ऐका', procRecsTitle: 'खरेदी शिफारसी',
+    dayCalcTitle: 'विशिष्ट दिवसाचा हिशोब आणि सल्ला', repTitle: 'व्यवसाय अहवाल', repSub: 'तारीख निवडून CSV किंवा Print काढा.',
+    btnGenerate: 'तयार करा', advTitle: 'VoiceDhanda व्यवसाय सल्लागार',
+    advSub: 'तुमच्या प्रत्यक्ष विक्री आणि साठ्यावर आधारित सल्ला.', advWelcome: 'आजची कमाई, दुधाचा साठा किंवा उद्याच्या खरेदीबद्दल विचारा.',
+    btnAsk: 'विचारा', askEarn: 'आज किती कमाई झाली?', askBuy: 'उद्या काय खरेदी करू?', askWhy: 'नफा कमी का आहे?', askMilk: 'दूध किती शिल्लक आहे?',
+    setProfileTitle: 'व्यवसाय माहिती', lblBizName: 'दुकानाचे नाव', lblCity: 'शहर', lblTarget: 'दैनिक लक्ष्य (₹)', lblLang: 'भाषा',
+    restockedMsg: (ing, qty, unit) => `${ing} रीस्टॉक झाले: आता ${qty} ${unit} आहे.`,
   },
 };
 
@@ -265,7 +349,12 @@ function switchView(viewName) {
   });
 
   const [title, sub] = VIEW_TITLES[viewName] || ['VoiceDhanda', ''];
-  document.getElementById('view-title').textContent = title;
+  const viewKeyMap = {
+    dashboard: 'navDashboard', billing: 'navBilling', expenses: 'navExpenses',
+    inventory: 'navInventory', insights: 'navInsights', reports: 'navReports',
+    assistant: 'navAdvisor', settings: 'navSettings',
+  };
+  document.getElementById('view-title').textContent = tStr(viewKeyMap[viewName]) || title;
   document.getElementById('topbar-subtitle').textContent = sub;
 
   if (viewName === 'dashboard') loadDashboard();
@@ -918,7 +1007,10 @@ window.restockItem = async function (ingredient, suggestedQty, unit) {
 
 async function loadInsightsAndProcurement() {
   try {
-    const [proc, fest] = await Promise.all([api('GET', '/api/procurement'), api('GET', '/api/festivals')]);
+    const [proc, fest] = await Promise.all([
+      api('GET', `/api/procurement?language=${encodeURIComponent(state.vendor?.language || 'hi-IN')}`),
+      api('GET', '/api/festivals'),
+    ]);
     state.procurementSummary = proc.summary;
     document.getElementById('procurement-summary').textContent = proc.summary;
     const w = proc.weather || {};
@@ -1103,6 +1195,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('global-lang-select').addEventListener('change', async (e) => {
     await api('POST', '/api/setup', { language: e.target.value });
     await loadSetup();
+    switchView(state.currentView);
     showToast(`Language updated to ${e.target.value}`, 'success');
   });
 

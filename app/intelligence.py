@@ -513,14 +513,46 @@ async def generate_procurement_plan(
     avg_desc = ", ".join(f"{int(round(q))} {f}" for f, q in top_foods)
     low_names = ", ".join(f"{r['recommended_buy']} {r['unit']} {r['ingredient']}" for r in recs[:3])
 
-    summary = (
-        f"Tomorrow is {tomorrow_name}. Your last {days_sampled} {tomorrow_name}(s) averaged {avg_desc}. "
-        + (f"Buy approximately {low_names}." if low_names else "Your current stock covers tomorrow's expected demand.")
-    )
-    if festivals:
-        summary += f" Note: {festivals[0]['name']} is upcoming — consider keeping a small buffer."
-    if weather.get("available"):
-        summary += f" Weather forecast: {weather.get('condition')} ({weather.get('temp')}°C)."
+    lang = (vendor.get("language") or "en-IN").lower()
+    if lang.startswith("ta"):
+        summary = (
+            f"நாளை {tomorrow_name}. கடந்த {days_sampled} {tomorrow_name} நாட்களில் சராசரி விற்பனை: {avg_desc}. "
+            + (f"சுமார் {low_names} வாங்கவும்." if low_names else "நாளைய தேவைக்கு தற்போதைய சரக்கு போதுமானது.")
+        )
+    elif lang.startswith("kn"):
+        summary = (
+            f"ನಾಳೆ {tomorrow_name}. ಕಳೆದ {days_sampled} {tomorrow_name} ಸರಾಸರಿ ಮಾರಾಟ: {avg_desc}. "
+            + (f"ಸುಮಾರು {low_names} ಖರೀದಿಸಿ." if low_names else "ನಾಳೆಯ ಬೇಡಿಕೆಗೆ ಪ್ರಸ್ತುತ ದಾಸ್ತಾನು ಸಾಕಾಗುತ್ತದೆ.")
+        )
+    elif lang.startswith("te"):
+        summary = (
+            f"రేపు {tomorrow_name}. గత {days_sampled} {tomorrow_name} సగటు అమ్మకాలు: {avg_desc}. "
+            + (f"సుమారు {low_names} కొనండి." if low_names else "రేపటి అవసరానికి ప్రస్తుత స్టాక్ సరిపోతుంది.")
+        )
+    elif lang.startswith("bn"):
+        summary = (
+            f"আগামীকাল {tomorrow_name}। গত {days_sampled}টি {tomorrow_name}-এ গড় বিক্রি: {avg_desc}। "
+            + (f"প্রায় {low_names} কিনুন।" if low_names else "আগামীকালের চাহিদার জন্য বর্তমান স্টক যথেষ্ট।")
+        )
+    elif lang.startswith("mr"):
+        summary = (
+            f"उद्या {tomorrow_name} आहे. मागील {days_sampled} {tomorrow_name} ची सरासरी विक्री: {avg_desc}. "
+            + (f"सुमारे {low_names} खरेदी करा." if low_names else "उद्याच्या मागणीसाठी सध्याचा साठा पुरेसा आहे.")
+        )
+    elif lang.startswith("hi"):
+        summary = (
+            f"Kal {tomorrow_name} hai. Pichle {days_sampled} {tomorrow_name} ka average: {avg_desc}. "
+            + (f"Lagbhag {low_names} kharidein." if low_names else "Kal ke liye aapka current stock kaafi hai.")
+        )
+    else:
+        summary = (
+            f"Tomorrow is {tomorrow_name}. Your last {days_sampled} {tomorrow_name}(s) averaged {avg_desc}. "
+            + (f"Buy approximately {low_names}." if low_names else "Your current stock covers tomorrow's expected demand.")
+        )
+        if festivals:
+            summary += f" Note: {festivals[0]['name']} is upcoming — consider keeping a small buffer."
+        if weather.get("available"):
+            summary += f" Weather forecast: {weather.get('condition')} ({weather.get('temp')}°C)."
 
     return {
         "tomorrow": tomorrow_name,
@@ -712,12 +744,33 @@ async def answer_assistant_question(question: str, context: dict) -> dict:
     if any(w in q for w in ["price", "hike", "cost", "expensive", "விலை", "ಬೆಲೆ"]):
         ans, src = _loc("price")
         return {"answer": ans, "source": src}
-    if any(w in q for w in ["why", "lower", "loss", "margin", "profit", "லாபம்", "ಲಾಭ"]):
-        ans, src = _loc("profit_why")
+    if any(w in q for w in ["why", "lower", "loss", "margin", "profit", "earn", "sales", "today", "லாபம்", "ಲಾಭ", "இன்று", "ಇಂದು", "आज", "लाभ"]):
+        ans, src = _loc("profit_why") if any(w in q for w in ["why", "lower", "loss", "margin"]) else _loc("today")
         return {"answer": ans, "source": src}
     if any(w in q for w in ["week", "hafte", "7 day", "வாரம்", "ವಾರ"]):
         ans, src = _loc("week")
         return {"answer": ans, "source": src}
+    if any(w in q for w in ["tip", "advice", "improve", "grow", "increase", "help", "idea", "யோசனை", "ಸಲಹೆ"]):
+        ans, src = _loc("tomorrow")
+        return {"answer": ans, "source": src}
 
-    ans, src = _loc("today")
-    return {"answer": ans, "source": src}
+    # If question is outside offline keyword topics, be transparent instead of pretending
+    if lang.startswith("ta"):
+        return {
+            "answer": "இந்தக் கேள்விக்கு முழு AI பதில் பெற GEMINI_API_KEY சேர்க்கவும். தற்போது இன்றைய விற்பனை, லாபம், பால் இருப்பு, அல்லது நாளைய கொள்முதல் பற்றி கேட்கலாம்.",
+            "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
+        }
+    if lang.startswith("kn"):
+        return {
+            "answer": "ಈ ಪ್ರಶ್ನೆಗೆ ಮುಕ್ತ AI ಉತ್ತರಕ್ಕಾಗಿ GEMINI_API_KEY ಸೇರಿಸಿ. ಸದ್ಯಕ್ಕೆ ಇಂದಿನ ಮಾರಾಟ, ಲಾಭ, ಹಾಲು ದಾಸ್ತಾನು ಅಥವಾ ನಾಳೆಯ ಖರೀದಿ ಬಗ್ಗೆ ಕೇಳಿ.",
+            "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
+        }
+    if lang.startswith("hi"):
+        return {
+            "answer": "Is sawal ke open-ended AI jawab ke liye .env mein free GEMINI_API_KEY add karein. Abhi aap aaj ki bikri, munafa, milk stock, ya kal ki kharidari pooch sakte hain.",
+            "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
+        }
+    return {
+        "answer": "To answer open-ended custom questions, add your free GEMINI_API_KEY in .env. Without a key, ask me about today's earnings, profit, top seller, milk/stock left, price hikes, or tomorrow's buying plan.",
+        "source": "Offline Rule Advisor (Add GEMINI_API_KEY for open Q&A)",
+    }
