@@ -439,7 +439,11 @@ function switchView(viewName) {
     assistant: 'navAdvisor', settings: 'navSettings',
   };
   document.getElementById('view-title').textContent = tStr(viewKeyMap[viewName]) || title;
-  document.getElementById('topbar-subtitle').textContent = sub;
+  const isDemo = state.vendor ? Number(state.vendor.is_demo) !== 0 : true;
+  const resolvedSub = viewName === 'dashboard'
+    ? (isDemo ? "Today's overview • Demo Mode" : `Today's overview • ${state.vendor?.shop_name || 'Live Stall'}`)
+    : sub;
+  document.getElementById('topbar-subtitle').textContent = resolvedSub;
 
   if (viewName === 'dashboard') loadDashboard();
   if (viewName === 'expenses') loadExpensesAndHistory();
@@ -1125,6 +1129,12 @@ async function loadSetup() {
     state.vendor = v;
     document.getElementById('sidebar-shop-name').textContent = v.shop_name;
     document.getElementById('global-lang-select').value = v.language || 'hi-IN';
+    const isDemo = Number(v.is_demo) !== 0;
+    const demoPill = document.querySelector('.demo-pill');
+    if (demoPill) {
+      demoPill.textContent = isDemo ? 'DEMO DATA' : 'LIVE STALL';
+      demoPill.className = `badge ${isDemo ? 'badge-amber' : 'badge-emerald'} demo-pill`;
+    }
     applyLanguageUI();
   } catch (_) {}
 }
@@ -1417,7 +1427,7 @@ function renderOnboardingStep() {
   document.getElementById('onb-step-label').textContent = `Step ${step} of 4`;
   const body = document.getElementById('onb-body');
   if (step === 1) {
-    body.innerHTML = `<div class="form-stack"><label><span>Business Name</span><input id="onb-shop" type="text" value="${state.vendor?.shop_name || 'Raju Tea Stall'}"></label><label><span>City</span><input id="onb-city" type="text" value="${state.vendor?.city || 'Chennai'}"></label><label><span>Preferred Language</span><select id="onb-lang"><option value="hi-IN">Hindi / Hinglish (हिन्दी)</option><option value="ta-IN">Tamil (தமிழ்)</option><option value="kn-IN">Kannada (ಕನ್ನಡ)</option><option value="te-IN">Telugu (తెలుగు)</option><option value="bn-IN">Bengali (বাংলা)</option><option value="mr-IN">Marathi (मराठी)</option><option value="en-IN">English (India)</option></select></label></div>`;
+    body.innerHTML = `<div class="form-stack"><label><span>Business Name</span><input id="onb-shop" type="text" value="${state.vendor?.shop_name || 'My Tea Stall'}"></label><label><span>City</span><input id="onb-city" type="text" value="${state.vendor?.city || 'Chennai'}"></label><label><span>Preferred Language</span><select id="onb-lang"><option value="hi-IN">Hindi / Hinglish (हिन्दी)</option><option value="ta-IN">Tamil (தமிழ்)</option><option value="kn-IN">Kannada (ಕನ್ನಡ)</option><option value="te-IN">Telugu (తెలుగు)</option><option value="bn-IN">Bengali (বাংলা)</option><option value="mr-IN">Marathi (मराठी)</option><option value="en-IN">English (India)</option></select></label><label style="flex-direction:row;align-items:center;gap:8px;font-weight:500;"><input id="onb-fresh" type="checkbox" checked> <span>Start with clean ₹0 ledger (clear sample demo sales)</span></label></div>`;
     document.getElementById('onb-lang').value = state.vendor?.language || 'hi-IN';
   } else if (step === 2) {
     body.innerHTML = `<p class="muted-sm">Your shop comes pre-loaded with Chai (₹15), Coffee (₹20), Samosa (₹15), Bajji (₹10), Vada (₹12), and Lemon Soda (₹15) plus tracked ingredients (Milk, Sugar, Tea Leaves, Oil, Maida, Potatoes, Besan, Lemons, Coffee Powder).</p><p class="muted-sm" style="margin-top:8px;"><strong>You can add custom menu items, new ingredients, and recipes anytime</strong> in <em>Settings</em> / <em>Inventory</em>, or directly by voice (e.g., <em>"add ingredient ginger 3 kg"</em>, <em>"add recipe chai ginger 0.01"</em>, <em>"add menu poha 25"</em>).</p>`;
@@ -1451,8 +1461,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         shop_name: document.getElementById('onb-shop').value.trim(),
         city: document.getElementById('onb-city').value.trim(),
         language: document.getElementById('onb-lang').value,
+        is_demo: 0,
       });
+      if (document.getElementById('onb-fresh')?.checked) {
+        await api('POST', '/api/stall/fresh');
+      }
       await loadSetup();
+      switchView(state.currentView);
     } else if (state.onboardingStep === 3) {
       await api('POST', '/api/setup', { daily_target: Number(document.getElementById('onb-target').value) });
       await loadSetup();

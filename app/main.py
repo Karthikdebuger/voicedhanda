@@ -24,6 +24,7 @@ from app.database import (
     add_ingredient,
     add_menu_item,
     add_recipe,
+    clear_demo_transactions,
     confirm_bill,
     delete_menu_item,
     delete_transaction,
@@ -461,6 +462,12 @@ async def api_demo_reset():
     await reset_demo_database()
     await seed_demo_data()
     return {"reset": True}
+
+
+@app.post("/api/stall/fresh")
+async def api_stall_fresh():
+    await clear_demo_transactions()
+    return {"fresh": True}
 
 
 @app.get("/")

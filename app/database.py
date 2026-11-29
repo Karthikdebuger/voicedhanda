@@ -125,21 +125,32 @@ async def update_vendor(data: dict, db_path: str = DB_PATH) -> dict:
     lon = float(data.get("lon", vendor["lon"]))
     daily_target = float(data.get("daily_target", vendor["daily_target"]))
     language = data.get("language", vendor["language"])
+    is_demo = int(data.get("is_demo", vendor.get("is_demo", 1)))
 
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute(
             """
             UPDATE vendor_config
-            SET shop_name = ?, city = ?, lat = ?, lon = ?, daily_target = ?, language = ?
+            SET shop_name = ?, city = ?, lat = ?, lon = ?, daily_target = ?, language = ?, is_demo = ?
             WHERE id = ?
             """,
-            (shop_name, city, lat, lon, daily_target, language, vendor["id"]),
+            (shop_name, city, lat, lon, daily_target, language, is_demo, vendor["id"]),
         )
         await db.commit()
         cursor = await db.execute("SELECT * FROM vendor_config WHERE id = ?", (vendor["id"],))
         row = await cursor.fetchone()
         return dict(row)
+
+
+async def clear_demo_transactions(db_path: str = DB_PATH) -> None:
+    """Clear sample demo bills, expenses, and price history while keeping menu, ingredients, and recipes."""
+    async with aiosqlite.connect(db_path) as db:
+        await db.execute("DELETE FROM bills")
+        await db.execute("DELETE FROM expenses")
+        await db.execute("DELETE FROM price_history")
+        await db.execute("UPDATE vendor_config SET is_demo = 0")
+        await db.commit()
 
 
 async def get_menu_items(db_path: str = DB_PATH) -> list[dict]:
