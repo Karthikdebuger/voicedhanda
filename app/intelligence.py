@@ -294,7 +294,8 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "కొత్త ఐటెమ్", "మెనూలో", "మెనూ", "జోడించు", "নতুন আইটেম", "মেনুতে", "মেনু", "যোগ",
         "नवीन आयटम", "मेनूमध्ये", "मेनू", "जोडा",
     ]
-    if text.startswith("add ") or any(t in text for t in menu_add_triggers):
+    add_verbs = ["add", "jodo", "जोड़ो", "சேர்", "ಸೇರಿಸು", "జోడించు", "যোগ", "जोडा"]
+    if text.startswith("add ") or any(t in text for t in menu_add_triggers) or (any(k in text for k in menu_kws) and any(av in text for av in add_verbs)):
         strip_words = menu_add_triggers + [
             "add", "new", "item", "menu", "to", "in", "on", "mein", "karo", "kar", "do", "please",
             "pannu", "panna", "maadu", "cheyyi", "koro", "kara", "में", "पर",
