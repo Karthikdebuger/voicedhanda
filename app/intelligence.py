@@ -261,7 +261,11 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         }
     # Remove menu item by voice in all 7 languages:
     # e.g. "remove soda from menu", "delete poha from menu", "मेनू से पोहा हटाओ"
-    menu_kws = ["menu", "item", "मेनू", "आइटम", "மெனு", "ஐட்டம்", "ಮೆನು", "ಐಟಂ", "మెనూ", "ఐటెమ్", "মেনু", "আইটেম", "आयटम"]
+    menu_kws = [
+        "மெனுவிலிருந்து", "மெனுவில்", "ಮೆನುವಿನಿಂದ", "ಮೆನುವಿನಲ್ಲಿ", "మెనూలో", "মেनুতে", "মেনুতে",
+        "मेनूमधून", "मेनूमध्ये", "menu", "item", "मेनू", "आइटम", "மெனு", "ஐட்டம்",
+        "ಮೆನು", "ಐಟಂ", "మెనూ", "ఐటెమ్", "মেনু", "আইটেম", "आयटम",
+    ]
     if any(k in text for k in menu_kws) and any(rv in text for rv in remove_verbs):
         cleaned_rm = re.sub(
             "|".join(re.escape(w) for w in menu_kws + remove_verbs + ["from", "in", "the", "se", "से", "में", "இல்", "ಇಂದ", "నుండి", "থেকে", "मधून"]),
@@ -279,9 +283,9 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
 
     menu_add_triggers = [
         "add new item", "new item", "add menu", "menu add", "मेनू", "नया आइटम", "जोड़ो",
-        "புதிய ஐட்டம்", "மெனு", "சேர்", "ಹೊಸ ಐಟಂ", "ಮೆನು", "ಸೇರಿಸು",
-        "కొత్త ఐటెమ్", "మెనూ", "జోడించు", "নতুন আইটেম", "মেনু", "যোগ",
-        "नवीन आयटम", "मेनू", "जोडा",
+        "புதிய ஐட்டம்", "மெனுவில்", "மெனு", "சேர்", "ಹೊಸ ಐಟಂ", "ಮೆನುವಿನಲ್ಲಿ", "ಮೆನು", "ಸೇರಿಸು",
+        "కొత్త ఐటెమ్", "మెనూలో", "మెనూ", "జోడించు", "নতুন আইটেম", "মেনুতে", "মেনু", "যোগ",
+        "नवीन आयटम", "मेनूमध्ये", "मेनू", "जोडा",
     ]
     if text.startswith("add ") or any(t in text for t in menu_add_triggers):
         strip_words = menu_add_triggers + [
