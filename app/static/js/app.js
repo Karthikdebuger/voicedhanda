@@ -443,7 +443,7 @@ function initSpeechRecognition() {
     document.getElementById('topbar-mic-btn')?.classList.toggle('recording', isActiveListen);
     document.getElementById('audio-bars').classList.toggle('hidden', !isActiveListen);
     document.getElementById('mic-status').textContent = state.handsFree
-      ? (isActiveListen ? 'Awake! Speak your command...' : tStr('wakeIdle'))
+      ? (isActiveListen ? 'Awake! Speak your command...' : `🟢 Mic Active — ${tStr('wakeIdle')}`)
       : tStr('micListening');
     clearInterval(state.recordInterval);
     clearTimeout(state.noSpeechTimer);
@@ -481,15 +481,20 @@ function initSpeechRecognition() {
     state.latestTranscript = clean;
 
     const lowerClean = clean.toLowerCase();
+    const hasWake = WAKE_REGEX.test(lowerClean);
     const shouldShow =
       !state.handsFree ||
       Date.now() < state.wakeActiveUntil ||
-      WAKE_REGEX.test(lowerClean) ||
+      hasWake ||
       (state.pendingBill && (isConfirmPhrase(lowerClean) || isCancelPhrase(lowerClean)));
     if (shouldShow) {
       document.getElementById('transcript-text').textContent = clean;
+    } else if (state.handsFree) {
+      document.getElementById('mic-status').textContent = `🟢 Hearing: "${clean.slice(0, 32)}" — ${tStr('wakeIdle')}`;
     }
 
+    // Wake up faster (600ms) if user said just the wake word in hands-free mode
+    const isWakeOnly = state.handsFree && hasWake && !clean.replace(WAKE_REGEX, '').trim();
     clearTimeout(state.silenceTimer);
     state.silenceTimer = setTimeout(() => {
       const toProcess = state.latestTranscript;
@@ -505,7 +510,7 @@ function initSpeechRecognition() {
         if (state.handsFree) handleHandsFreeSpeech(toProcess);
         else handleTranscript(toProcess);
       }
-    }, 2200);
+    }, isWakeOnly ? 600 : 2200);
   };
 
   recognition.onerror = (event) => {
@@ -645,13 +650,14 @@ async function toggleWisprRecording() {
   }
 }
 
-const WAKE_REGEX = /^(?:(?:hey|hi|ok|okay|hello|hallo|a|हे|ஹே|ಹೇ|హే|হে)\s+)?(?:hello|hallo|हेलो|ஹலோ|ಹಲೋ|హలో|হ্যালো|हॅलो|suno|सुनो|dhanda|dhandha|danda|धंधा|दंधा|தந்தா|ದಂಧಾ|దంధా|ধান্দা|धंदा)\b[,:\s]*/i;
+// Note: Do NOT use \b after Unicode scripts (Tamil/Hindi/Kannada/Telugu/Bengali/Marathi) because \b fails on non-ASCII characters.
+const WAKE_REGEX = /(?:^|\s)(?:(?:hey|hi|ok|okay|hello|hallo|a|हे|ஹே|ಹೇ|హే|হে)\s+)?(?:hello|hallo|halo|हेलो|ஹலோ|ஹலோவ்|அலோ|ಹಲೋ|హలో|হ্যালো|हॅलो|suno|सुनो|கேளு|dhanda|dhandha|danda|धंधा|दंधा|தந்தா|ದಂಧಾ|దంధా|ধান্দা|धंदा)(?=$|[\s,!?.।])/i;
 
 function isConfirmPhrase(lower) {
   if (/\b(confirm|confirmed|conform|conformed|haan|ha|yes|ok|okay|save|theek|thik|done)\b/.test(lower)) return true;
   const nativeConfirm = [
     'कन्फर्म', 'कंफर्म', 'कनफर्म', 'हाँ', 'हां', 'ठीक', 'सेव',
-    'கன்ஃபார்ம்', 'கன்பார்ம்', 'உறுதி', 'ஆம்', 'சரி', 'சேமி',
+    'கன்ஃபார்ம்', 'கன்பார்ம்', 'உறுதி', 'ஆம்', 'ஆமா', 'ஆமாம்', 'சரி', 'சேமி', 'ஓகே', 'பில் போடு',
     'ಕನ್ಫರ್ಮ್', 'ದೃಢೀಕರಿಸಿ', 'ಹೌದು', 'ಸರಿ', 'ಉಳಿಸಿ',
     'కన్ఫర్మ్', 'నిర్ధారించు', 'అవును', 'సరే', 'సేవ్',
     'কনফার্ম', 'হ্যাঁ', 'ঠিক', 'সেভ', 'নিশ্চিত',
@@ -664,7 +670,7 @@ function isCancelPhrase(lower) {
   if (/\b(cancel|cancelled|reject|rejected|delete|discard|clear|nahi|na|no|ruko|mat|stop|hatao|hatayo|chodo)\b/.test(lower)) return true;
   const nativeCancel = [
     'कैंसल', 'नहीं', 'रद्द', 'रिजेक्ट', 'हटाओ', 'छोड़ो', 'बंद करो',
-    'ரத்து', 'வேண்டாம்', 'கேன்சல்', 'நிராகரி', 'நீக்கு',
+    'ரத்து', 'வேண்டாம்', 'வேணாம்', 'கேன்சல்', 'நிராகரி', 'நீக்கு', 'நிறுத்து',
     'ರದ್ದು', 'ಬೇಡ', 'ಕ್ಯಾನ್ಸಲ್', 'ತಿರಸ್ಕರಿಸು', 'ತೆಗೆದುಹಾಕು',
     'రద్దు', 'వద్దు', 'తిరస్కరించు',
     'বাতিল', 'না', 'বাদ দাও',
@@ -687,7 +693,8 @@ function handleHandsFreeSpeech(rawText) {
     document.getElementById('mic-status').textContent = tStr('wakeIdle');
     return;
   }
-  const stripped = rawText.replace(WAKE_REGEX, '').trim();
+  const wakeMatch = rawText.match(WAKE_REGEX);
+  const stripped = wakeMatch ? rawText.slice(wakeMatch.index + wakeMatch[0].length).trim() : rawText.trim();
   if (!stripped) {
     state.wakeActiveUntil = Date.now() + 12000;
     document.getElementById('mic-button').classList.add('recording');
