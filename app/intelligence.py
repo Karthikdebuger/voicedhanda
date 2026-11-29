@@ -232,7 +232,7 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
 
     # 3. Add or Remove Recipe by voice in all 7 languages (any word order):
     # e.g. "add recipe chai ginger 0.01", "चाय रेसिपी अदरक 0.01", "டீ செய்முறை இஞ்சி 0.01"
-    rec_kws = ["recipe", "रेसिपी", "செய்முறை", "ಪಾಕವಿಧಾನ", "వంటకం", "রেসিপি", "पाककृती"]
+    rec_kws = ["recipe", "रेसिपी", "செய்முறை", "ரெசிபி", "ಪಾಕವಿಧಾನ", "ರೆಸಿಪಿ", "వంటకం", "రెసిపీ", "রেসিপি", "पाककृती"]
     if any(k in text for k in rec_kws):
         if any(rv in text for rv in remove_verbs):
             cleaned_rem = _strip_tokens(text, rec_kws + remove_verbs + prep_words)
