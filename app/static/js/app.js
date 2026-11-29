@@ -4,7 +4,8 @@ const UI_STRINGS = {
     billSaved: (t) => `Bill saved! Total ₹${t}.`,
     expenseSaved: (t) => `Expense saved: ₹${t}.`,
     wakeAck: 'Haan boliye, main sun raha hoon.',
-    wakeIdle: 'Wake word: Say "Hey Dhanda..."',
+    wakeIdle: 'Wake word: Say "Hello..."',
+    billCancelled: 'Bill cancel kar diya gaya.',
     placeholder: 'Tap mic or say "5 chai aur 3 samosa becha", then "Confirm"',
     chip1Label: '+ 5 Chai, 3 Samosa',
     chip1Phrase: '5 chai aur 3 samosa becha',
@@ -47,7 +48,8 @@ const UI_STRINGS = {
     billSaved: (t) => `பில் சேமிக்கப்பட்டது! மொத்தம் ₹${t}.`,
     expenseSaved: (t) => `செலவு சேமிக்கப்பட்டது: ₹${t}.`,
     wakeAck: 'சொல்லுங்கள், நான் கேட்கிறேன்.',
-    wakeIdle: 'Wake word: "Hey Dhanda..." எனச் சொல்லவும்',
+    wakeIdle: 'Wake word: "Hello..." எனச் சொல்லவும்',
+    billCancelled: 'பில் ரத்து செய்யப்பட்டது.',
     placeholder: 'மைக்கைத் தட்டி "5 டீ, 3 சமோசா" எனச் சொல்லவும், பிறகு "Confirm" சொல்லவும்',
     chip1Label: '+ 5 டீ, 3 சமோசா',
     chip1Phrase: '5 டீ 3 சமோசா',
@@ -90,7 +92,8 @@ const UI_STRINGS = {
     billSaved: (t) => `ಬಿಲ್ ಉಳಿಸಲಾಗಿದೆ! ಒಟ್ಟು ₹${t}.`,
     expenseSaved: (t) => `ಖರ್ಚು ಉಳಿಸಲಾಗಿದೆ: ₹${t}.`,
     wakeAck: 'ಹೇಳಿ, ನಾನು ಕೇಳುತ್ತಿದ್ದೇನೆ.',
-    wakeIdle: 'Wake word: "Hey Dhanda..." ಎಂದು ಹೇಳಿ',
+    wakeIdle: 'Wake word: "Hello..." ಎಂದು ಹೇಳಿ',
+    billCancelled: 'ಬಿಲ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.',
     placeholder: 'ಮೈಕ್ ಒತ್ತಿ "5 ಚಹಾ, 3 ಸಮೋಸಾ" ಎಂದು ಹೇಳಿ, ನಂತರ "Confirm" ಹೇಳಿ',
     chip1Label: '+ 5 ಚಹಾ, 3 ಸಮೋಸಾ',
     chip1Phrase: '5 ಚಹಾ 3 ಸಮೋಸಾ',
@@ -133,7 +136,8 @@ const UI_STRINGS = {
     billSaved: (t) => `బిల్ సేవ్ అయింది! మొత్తం ₹${t}.`,
     expenseSaved: (t) => `ఖర్చు సేవ్ అయింది: ₹${t}.`,
     wakeAck: 'చెప్పండి, వింటున్నాను.',
-    wakeIdle: 'Wake word: "Hey Dhanda..." అని చెప్పండి',
+    wakeIdle: 'Wake word: "Hello..." అని చెప్పండి',
+    billCancelled: 'బిల్లు రద్దు చేయబడింది.',
     placeholder: 'మైక్ నొక్కి "5 టీ, 3 సమోసా" అని చెప్పండి, తర్వాత "Confirm" చెప్పండి',
     chip1Label: '+ 5 టీ, 3 సమోసా',
     chip1Phrase: '5 టీ 3 సమోసా',
@@ -176,7 +180,8 @@ const UI_STRINGS = {
     billSaved: (t) => `Bill saved! Total ₹${t}.`,
     expenseSaved: (t) => `Expense saved: ₹${t}.`,
     wakeAck: 'Yes, I am listening.',
-    wakeIdle: 'Wake word: Say "Hey Dhanda..."',
+    wakeIdle: 'Wake word: Say "Hello..."',
+    billCancelled: 'Bill rejected and cleared.',
     placeholder: 'Tap mic or say "5 chai and 3 samosa", then "Confirm"',
     chip1Label: '+ 5 Chai, 3 Samosa',
     chip1Phrase: '5 chai and 3 samosa',
@@ -219,7 +224,8 @@ const UI_STRINGS = {
     billSaved: (t) => `বিল সেভ হয়েছে! মোট ₹${t}।`,
     expenseSaved: (t) => `খরচ সেভ হয়েছে: ₹${t}।`,
     wakeAck: 'হ্যাঁ বলুন, আমি শুনছি।',
-    wakeIdle: 'Wake word: "Hey Dhanda..." বলুন',
+    wakeIdle: 'Wake word: "Hello..." বলুন',
+    billCancelled: 'বিল বাতিল করা হয়েছে।',
     placeholder: 'মাইকে ট্যাপ করে "5 চা, 3 সমোসা" বলুন, তারপর "Confirm" বলুন',
     chip1Label: '+ 5 চা, 3 সমোসা',
     chip1Phrase: '5 chai aur 3 samosa becha',
@@ -262,7 +268,8 @@ const UI_STRINGS = {
     billSaved: (t) => `बिल सेव्ह झाले! एकूण ₹${t}.`,
     expenseSaved: (t) => `खर्च सेव्ह झाला: ₹${t}.`,
     wakeAck: 'हो बोला, मी ऐकत आहे.',
-    wakeIdle: 'Wake word: "Hey Dhanda..." म्हणा',
+    wakeIdle: 'Wake word: "Hello..." म्हणा',
+    billCancelled: 'बिल रद्द केले आहे.',
     placeholder: 'माइक दाबून "5 चहा, 3 समोसा" म्हणा, नंतर "Confirm" म्हणा',
     chip1Label: '+ 5 चहा, 3 समोसा',
     chip1Phrase: '5 chai aur 3 samosa becha',
@@ -565,7 +572,7 @@ function toggleHandsFree() {
   state.wakeActiveUntil = 0;
   updateHandsFreeUI();
   if (state.handsFree) {
-    showToast('Hands-Free ON: Say "Hey Dhanda" before your command', 'success');
+    showToast('Hands-Free ON: Say "Hello" before your command', 'success');
     if (!state.isRecording) startRecognitionSafe();
   } else {
     if (state.isRecording && state.recognition) {
@@ -638,7 +645,7 @@ async function toggleWisprRecording() {
   }
 }
 
-const WAKE_REGEX = /^(?:(?:hey|hi|ok|okay|hello|a|हे|ஹே|ಹೇ|హే|হে)\s+)?(?:dhanda|dhandha|danda|धंधा|दंधा|தந்தா|ದಂಧಾ|దంధా|ধান্দা|धंदा)\b[,:\s]*/i;
+const WAKE_REGEX = /^(?:(?:hey|hi|ok|okay|hello|hallo|a|हे|ஹே|ಹೇ|హే|হে)\s+)?(?:hello|hallo|हेलो|ஹலோ|ಹಲೋ|హలో|হ্যালো|हॅलो|suno|सुनो|dhanda|dhandha|danda|धंधा|दंधा|தந்தா|ದಂಧಾ|దంధా|ধান্দা|धंदा)\b[,:\s]*/i;
 
 function isConfirmPhrase(lower) {
   if (/\b(confirm|confirmed|conform|conformed|haan|ha|yes|ok|okay|save|theek|thik|done)\b/.test(lower)) return true;
@@ -654,14 +661,14 @@ function isConfirmPhrase(lower) {
 }
 
 function isCancelPhrase(lower) {
-  if (/\b(cancel|cancelled|nahi|na|no|ruko|mat|stop)\b/.test(lower)) return true;
+  if (/\b(cancel|cancelled|reject|rejected|delete|discard|clear|nahi|na|no|ruko|mat|stop|hatao|hatayo|chodo)\b/.test(lower)) return true;
   const nativeCancel = [
-    'कैंसल', 'नहीं', 'रद्द',
-    'ரத்து', 'வேண்டாம்', 'கேன்சல்',
-    'ರದ್ದು', 'ಬೇಡ', 'ಕ್ಯಾನ್ಸಲ್',
-    'రద్దు', 'వద్దు',
-    'বাতিল', 'না',
-    'नको',
+    'कैंसल', 'नहीं', 'रद्द', 'रिजेक्ट', 'हटाओ', 'छोड़ो', 'बंद करो',
+    'ரத்து', 'வேண்டாம்', 'கேன்சல்', 'நிராகரி', 'நீக்கு',
+    'ರದ್ದು', 'ಬೇಡ', 'ಕ್ಯಾನ್ಸಲ್', 'ತಿರಸ್ಕರಿಸು', 'ತೆಗೆದುಹಾಕು',
+    'రద్దు', 'వద్దు', 'తిరస్కరించు',
+    'বাতিল', 'না', 'বাদ দাও',
+    'नको', 'नाकार', 'काढून टाका',
   ];
   return nativeCancel.some((w) => lower.includes(w));
 }
@@ -788,15 +795,38 @@ async function handleTranscript(transcript) {
     const parsed = await api('POST', '/api/parse', { transcript, language: lang });
     if (parsed.intent === 'bill' && parsed.items?.length) {
       if (state.currentView !== 'billing') switchView('billing');
-      state.pendingBill = { items: parsed.items, transcript, mode: 'bill' };
-      renderReceipt(parsed.items, 'bill');
-      const total = parsed.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
+      if (state.pendingBill && state.pendingBill.mode === 'bill') {
+        // Merge newly spoken missed items into the existing draft bill instead of replacing it
+        for (const newItem of parsed.items) {
+          const existing = state.pendingBill.items.find(
+            (it) => it.name.toLowerCase() === newItem.name.toLowerCase()
+          );
+          if (existing) existing.qty = Number(existing.qty) + Number(newItem.qty);
+          else state.pendingBill.items.push(newItem);
+        }
+        state.pendingBill.transcript += ` + ${transcript}`;
+      } else {
+        state.pendingBill = { items: parsed.items, transcript, mode: 'bill' };
+      }
+      renderReceipt(state.pendingBill.items, 'bill');
+      const total = state.pendingBill.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
       speak(tStr('billPreview', Math.round(total)));
     } else if (parsed.intent === 'expense' && parsed.items?.length) {
       if (state.currentView !== 'billing') switchView('billing');
-      state.pendingBill = { items: parsed.items, transcript, mode: 'expense' };
-      renderReceipt(parsed.items, 'expense');
-      const total = parsed.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
+      if (state.pendingBill && state.pendingBill.mode === 'expense') {
+        for (const newItem of parsed.items) {
+          const existing = state.pendingBill.items.find(
+            (it) => it.name.toLowerCase() === newItem.name.toLowerCase()
+          );
+          if (existing) existing.qty = Number(existing.qty) + Number(newItem.qty);
+          else state.pendingBill.items.push(newItem);
+        }
+        state.pendingBill.transcript += ` + ${transcript}`;
+      } else {
+        state.pendingBill = { items: parsed.items, transcript, mode: 'expense' };
+      }
+      renderReceipt(state.pendingBill.items, 'expense');
+      const total = state.pendingBill.items.reduce((sum, i) => sum + Number(i.qty) * Number(i.price), 0);
       speak(tStr('billPreview', Math.round(total)));
     } else if (parsed.intent === 'restock' && parsed.items?.length) {
       const rItem = parsed.items[0];
@@ -961,7 +991,10 @@ function cancelPendingBill() {
   state.pendingBill = null;
   document.getElementById('receipt-card').classList.add('hidden');
   document.getElementById('receipt-empty').classList.remove('hidden');
-  showToast('Transaction cancelled', 'info');
+  const msg = tStr('billCancelled');
+  showToast(msg, 'info');
+  showFeedback(msg);
+  speak(msg);
 }
 
 // ============ DATA LOADERS FOR VIEWS ============
