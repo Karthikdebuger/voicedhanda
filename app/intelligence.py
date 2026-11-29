@@ -163,27 +163,40 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
             return "piece"
         return "kg"
 
-    # 2. Add Ingredient by voice in all 7 languages:
-    # e.g. "add ingredient ginger 3 kg", "समान जोड़ो अदरक 3 किलो", "பொருள் சேர் இஞ்சி 3 கிலோ"
-    ing_kws = ["ingredient", "सामान", "सामग्री", "பொருள்", "ಪದಾರ್ಥ", "పదార్థం", "উপাদান", "साहित्य"]
+    # 2. Add Ingredient by voice in all 7 languages (any word order):
+    # e.g. "add ingredient ginger 3 kg", "सामान जोड़ो अदरक 3 किलो", "இஞ்சி 3 கிலோ பொருள் சேர்"
+    ing_kws = [
+        "ingredient", "ingredients", "raw material", "stock item", "samaan", "samagri", "porul",
+        "सामान", "सामग्री", "माल", "பொருள்", "பொருட்கள்", "மளிகை", "சரக்கு",
+        "ಪದಾರ್ಥ", "ಸಾಮಗ್ರಿ", "ವಸ್ತು", "పదార్థం", "సరుకు", "উপাদান", "জিনিস", "साहित्य", "जिन्नस",
+    ]
+    add_action_words = [
+        "add", "new", "create", "save", "jodo", "dalo", "rakho",
+        "जोड़ो", "डालो", "रखो", "சேர்", "போடு", "ಸೇರಿಸು", "ಹಾಕು",
+        "జోడించు", "వేయి", "যোগ", "রাখো", "जोडा", "टाका",
+    ]
+    prep_words = [
+        "to", "in", "into", "for", "from", "of", "with", "mein", "me", "se", "ko", "ka", "ki", "ke",
+        "karo", "kar", "do", "pannu", "panna", "maadu", "cheyyi", "koro", "kara", "please",
+        "में", "से", "को", "का", "की", "के", "க்கு", "இல்", "இருந்து", "ಗೆ", "ನಲ್ಲಿ", "ಇಂದ",
+        "కు", "లో", "నుండి", "তে", "থেকে", "এর", "मध्ये", "मधून", "ला",
+    ]
     if any(k in text for k in ing_kws) and re.search(r"\d", text):
-        m = re.search(
-            r"(?:add|new|जोड़ो|डालो|சேர்|ಸೇರಿಸು|జోడించు|যোগ|जोडा)?\s*(?:" + "|".join(ing_kws) + r")\s+(?:add|जोड़ो|சேர்|ಸೇರಿಸು|జోడించు|যোগ|जोडा)?\s*([^\d\s]+)\s+(\d+(?:\.\d+)?)\s*([^\d\s]+)?",
-            text,
-        )
-        if not m:
-            # Also support "<word> <num> <unit> ingredient"
-            m2 = re.search(r"([^\d\s]+)\s+(\d+(?:\.\d+)?)\s*([^\d\s]+)?", re.sub("|".join(ing_kws), "", text).strip())
-            if m2:
-                return {
-                    "intent": "add_ingredient",
-                    "items": [{"name": m2.group(1), "current_stock": float(m2.group(2)), "unit": _norm_unit(m2.group(3))}],
-                    "source": "fallback",
-                }
-        else:
+        strip_ing = ing_kws + add_action_words + prep_words
+        cleaned_ing = re.sub("|".join(re.escape(w) for w in strip_ing), " ", text)
+        cleaned_ing = re.sub(r"\s+", " ", cleaned_ing).strip()
+        m1 = re.search(r"([^\d\s]+)\s+(\d+(?:\.\d+)?)\s*([^\d\s]+)?", cleaned_ing)
+        m2 = re.search(r"(\d+(?:\.\d+)?)\s*([^\d\s]+)?\s+([^\d\s]+)", cleaned_ing)
+        if m1:
             return {
                 "intent": "add_ingredient",
-                "items": [{"name": m.group(1), "current_stock": float(m.group(2)), "unit": _norm_unit(m.group(3))}],
+                "items": [{"name": m1.group(1), "current_stock": float(m1.group(2)), "unit": _norm_unit(m1.group(3))}],
+                "source": "fallback",
+            }
+        if m2:
+            return {
+                "intent": "add_ingredient",
+                "items": [{"name": m2.group(3), "current_stock": float(m2.group(1)), "unit": _norm_unit(m2.group(2))}],
                 "source": "fallback",
             }
 
@@ -193,19 +206,34 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "తొలగించు", "తీసివేయి", "সরাও", "বাদ দাও", "काढा", "काढून टाका",
     ]
 
-    # 3. Add or Remove Recipe by voice in all 7 languages:
-    # e.g. "add recipe chai jaggery 0.02" OR "remove ginger from chai recipe"
+    # Map native-language food/ingredient words to canonical DB names for recipes
+    canon_food_ing = {
+        "चाय": "chai", "चाए": "chai", "चाई": "chai", "tea": "chai", "டீ": "chai", "சாய்": "chai", "ಚಹಾ": "chai", "ಟೀ": "chai", "టీ": "chai", "চা": "chai", "चहा": "chai",
+        "कॉफी": "coffee", "कॉफ़ी": "coffee", "காபி": "coffee", "ಕಾಫಿ": "coffee", "కాఫీ": "coffee", "কফি": "coffee",
+        "समोसा": "samosa", "சமோசா": "samosa", "ಸಮೋಸಾ": "samosa", "సమోసా": "samosa", "সমোসা": "samosa",
+        "भज्जी": "bajji", "பஜ்ஜி": "bajji", "ಬಜ್ಜಿ": "bajji", "బజ్జీ": "bajji", "ভাজা": "bajji", "भजी": "bajji",
+        "वड़ा": "vada", "வடை": "vada", "ವಡೆ": "vada", "వడ": "vada", "বড়া": "vada", "वडा": "vada",
+        "दूध": "milk", "doodh": "milk", "பால்": "milk", "ಹಾಲು": "milk", "పాలు": "milk", "দুধ": "milk",
+        "चीनी": "sugar", "cheeni": "sugar", "साखर": "sugar", "சர்க்கரை": "sugar", "ಸಕ್ಕರೆ": "sugar", "చక్కెర": "sugar", "চিনি": "sugar",
+        "तेल": "oil", "tel": "oil", "எண்ணெய்": "oil", "ಎಣ್ಣೆ": "oil", "నూనె": "oil", "তেল": "oil",
+        "मैदा": "maida", "आलू": "potatoes", "aloo": "potatoes", "बेसन": "besan",
+    }
+
+    def _canon(w: str) -> str:
+        return canon_food_ing.get(w.strip().lower(), w.strip().lower())
+
+    # 3. Add or Remove Recipe by voice in all 7 languages (any word order):
+    # e.g. "add recipe chai ginger 0.01", "चाय रेसिपी अदरक 0.01", "டீ செய்முறை இஞ்சி 0.01"
     rec_kws = ["recipe", "रेसिपी", "सெய்முறை", "ಪಾಕವಿಧಾನ", "వంటకం", "রেসিপি", "पाककृती"]
     if any(k in text for k in rec_kws):
         if any(rv in text for rv in remove_verbs):
             cleaned_rem = re.sub(
-                "|".join(re.escape(w) for w in rec_kws + remove_verbs + ["from", "of", "for", "se", "से", "இல்", "ಇಂದ", "నుండి", "থেকে", "मधून"]),
+                "|".join(re.escape(w) for w in rec_kws + remove_verbs + prep_words),
                 " ",
                 text,
             )
-            parts = [p for p in cleaned_rem.split() if p]
+            parts = [_canon(p) for p in cleaned_rem.split() if p]
             if len(parts) >= 2:
-                # Supports both "remove ginger from chai recipe" and "chai recipe remove ginger"
                 ing_cand, food_cand = parts[0], parts[1]
                 known_foods = {m["name"].lower() for m in menu_items}
                 if ing_cand in known_foods and food_cand not in known_foods:
@@ -216,12 +244,18 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
                     "source": "fallback",
                 }
         elif re.search(r"\d", text):
-            cleaned_rec = re.sub("|".join(rec_kws + ["add", "link", "to", "for", "in", "जोड़ो", "சேர்", "ಸೇರಿಸು", "జోడించు", "যোগ", "जोडा"]), " ", text)
-            m = re.search(r"([^\d\s]+)\s+([^\d\s]+)\s+(\d+(?:\.\d+)?)", cleaned_rec.strip())
-            if m:
+            cleaned_rec = re.sub("|".join(re.escape(w) for w in rec_kws + add_action_words + prep_words), " ", text)
+            cleaned_rec = re.sub(r"\s+", " ", cleaned_rec).strip()
+            known_foods = {m["name"].lower() for m in menu_items}
+            tokens_r = [t for t in cleaned_rec.split() if t]
+            nums_r = [t for t in tokens_r if re.match(r"^\d+(?:\.\d+)?$", t)]
+            words_r = [_canon(t) for t in tokens_r if not re.match(r"^\d+(?:\.\d+)?$", t)]
+            if nums_r and len(words_r) >= 2:
+                w1, w2 = words_r[0], words_r[1]
+                food_cand, ing_cand = (w2, w1) if (w2 in known_foods and w1 not in known_foods) else (w1, w2)
                 return {
                     "intent": "add_recipe",
-                    "items": [{"food": m.group(1), "ingredient": m.group(2), "qty_per_unit": float(m.group(3))}],
+                    "items": [{"food": food_cand, "ingredient": ing_cand, "qty_per_unit": float(nums_r[0])}],
                     "source": "fallback",
                 }
 

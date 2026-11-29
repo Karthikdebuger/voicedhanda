@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="/static/manifest.json">
-  <link rel="stylesheet" href="/static/css/style.css?v=4">
+  <link rel="stylesheet" href="/static/css/style.css?v=5">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
@@ -620,13 +620,16 @@
       </main>
     </div>
 
-    <!-- Mobile Bottom Nav -->
+    <!-- Mobile Bottom Nav (horizontally scrollable so all 8 views are accessible on phone) -->
     <nav class="mobile-nav" aria-label="Mobile Navigation">
       <button class="mnav-btn active" data-view="dashboard" type="button"><i data-lucide="layout-dashboard"></i><span data-i18n="navDashboard">Home</span></button>
       <button class="mnav-btn" data-view="billing" type="button"><i data-lucide="mic"></i><span data-i18n="navBilling">Bill</span></button>
       <button class="mnav-btn" data-view="expenses" type="button"><i data-lucide="receipt"></i><span data-i18n="navExpenses">Expenses</span></button>
+      <button class="mnav-btn" data-view="inventory" type="button"><i data-lucide="boxes"></i><span data-i18n="navInventory">Inventory</span></button>
       <button class="mnav-btn" data-view="insights" type="button"><i data-lucide="sparkles"></i><span data-i18n="navInsights">Insights</span></button>
+      <button class="mnav-btn" data-view="reports" type="button"><i data-lucide="bar-chart-3"></i><span data-i18n="navReports">Reports</span></button>
       <button class="mnav-btn" data-view="assistant" type="button"><i data-lucide="message-square-text"></i><span data-i18n="navAdvisor">Advisor</span></button>
+      <button class="mnav-btn" data-view="settings" type="button"><i data-lucide="settings"></i><span data-i18n="navSettings">Settings</span></button>
     </nav>
   </div>
 
@@ -648,6 +651,6 @@
     </div>
   </div>
 
-  <script src="/static/js/app.js?v=16"></script>
+  <script src="/static/js/app.js?v=17"></script>
 </body>
 </html>

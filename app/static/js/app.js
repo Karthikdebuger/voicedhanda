@@ -498,13 +498,17 @@ function initSpeechRecognition() {
   recognition.onresult = (event) => {
     if (state.isSpeaking) return;
     let transcript = '';
-    // Accumulate all results in the current recognition session so pauses between
-    // multiple items ("5 chai ... aur 3 samosa") do not drop earlier items.
+    // Accumulate high-confidence results to filter out noisy shop background chatter
     for (let i = 0; i < event.results.length; i++) {
-      transcript += event.results[i][0].transcript + ' ';
+      const res = event.results[i];
+      const alt = res[0];
+      if (res.isFinal && typeof alt.confidence === 'number' && alt.confidence > 0 && alt.confidence < 0.45) {
+        continue;
+      }
+      transcript += alt.transcript + ' ';
     }
     const clean = transcript.trim();
-    if (!clean) return;
+    if (!clean || clean.length < 2) return;
     clearTimeout(state.noSpeechTimer);
     state.latestTranscript = clean;
 
@@ -746,10 +750,16 @@ async function speak(text) {
   const lang = state.vendor?.language || 'hi-IN';
   state.lastSpokenText = text;
   state.isSpeaking = true;
+  // Pause/abort recognition while TTS speaks so the mic never picks up its own speaker output
+  if (state.isRecording && state.recognition) {
+    try { state.recognition.abort(); } catch (_) {}
+  }
   const onDone = () => {
     clearTimeout(state.speakSafetyTimer);
     state.isSpeaking = false;
-    if (state.handsFree && !state.isRecording) setTimeout(() => startRecognitionSafe(), 300);
+    if ((state.handsFree || state.userWantsListening) && !state.isRecording) {
+      setTimeout(() => startRecognitionSafe(), 300);
+    }
   };
   clearTimeout(state.speakSafetyTimer);
   state.speakSafetyTimer = setTimeout(onDone, 10000);
