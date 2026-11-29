@@ -431,11 +431,12 @@ function initSpeechRecognition() {
     state.isRecording = true;
     state.latestTranscript = '';
     state.recordSeconds = 0;
-    document.getElementById('mic-button').classList.add('recording');
-    document.getElementById('topbar-mic-btn')?.classList.add('recording');
-    document.getElementById('audio-bars').classList.remove('hidden');
+    const isActiveListen = !state.handsFree || Date.now() < state.wakeActiveUntil;
+    document.getElementById('mic-button').classList.toggle('recording', isActiveListen);
+    document.getElementById('topbar-mic-btn')?.classList.toggle('recording', isActiveListen);
+    document.getElementById('audio-bars').classList.toggle('hidden', !isActiveListen);
     document.getElementById('mic-status').textContent = state.handsFree
-      ? tStr('wakeIdle')
+      ? (isActiveListen ? 'Awake! Speak your command...' : tStr('wakeIdle'))
       : tStr('micListening');
     clearInterval(state.recordInterval);
     clearTimeout(state.noSpeechTimer);
@@ -450,8 +451,12 @@ function initSpeechRecognition() {
       }, 3000);
     }
     state.recordInterval = setInterval(() => {
-      state.recordSeconds += 1;
-      document.getElementById('mic-timer').textContent = `${state.recordSeconds}s`;
+      if (!state.handsFree || Date.now() < state.wakeActiveUntil) {
+        state.recordSeconds += 1;
+        document.getElementById('mic-timer').textContent = `${state.recordSeconds}s`;
+      } else {
+        document.getElementById('mic-timer').textContent = '';
+      }
     }, 1000);
   };
 
@@ -467,7 +472,16 @@ function initSpeechRecognition() {
     if (!clean) return;
     clearTimeout(state.noSpeechTimer);
     state.latestTranscript = clean;
-    document.getElementById('transcript-text').textContent = clean;
+
+    const lowerClean = clean.toLowerCase();
+    const shouldShow =
+      !state.handsFree ||
+      Date.now() < state.wakeActiveUntil ||
+      WAKE_REGEX.test(lowerClean) ||
+      (state.pendingBill && (isConfirmPhrase(lowerClean) || isCancelPhrase(lowerClean)));
+    if (shouldShow) {
+      document.getElementById('transcript-text').textContent = clean;
+    }
 
     clearTimeout(state.silenceTimer);
     state.silenceTimer = setTimeout(() => {
@@ -624,23 +638,54 @@ async function toggleWisprRecording() {
   }
 }
 
+const WAKE_REGEX = /^(?:(?:hey|hi|ok|okay|hello|a|हे|ஹே|ಹೇ|హే|হে)\s+)?(?:dhanda|dhandha|danda|धंधा|दंधा|தந்தா|ದಂಧಾ|దంధా|ধান্দা|धंदा)\b[,:\s]*/i;
+
+function isConfirmPhrase(lower) {
+  if (/\b(confirm|confirmed|conform|conformed|haan|ha|yes|ok|okay|save|theek|thik|done)\b/.test(lower)) return true;
+  const nativeConfirm = [
+    'कन्फर्म', 'कंफर्म', 'कनफर्म', 'हाँ', 'हां', 'ठीक', 'सेव',
+    'கன்ஃபார்ம்', 'கன்பார்ம்', 'உறுதி', 'ஆம்', 'சரி', 'சேமி',
+    'ಕನ್ಫರ್ಮ್', 'ದೃಢೀಕರಿಸಿ', 'ಹೌದು', 'ಸರಿ', 'ಉಳಿಸಿ',
+    'కన్ఫర్మ్', 'నిర్ధారించు', 'అవును', 'సరే', 'సేవ్',
+    'কনফার্ম', 'হ্যাঁ', 'ঠিক', 'সেভ', 'নিশ্চিত',
+    'खात्री', 'हो', 'सेव्ह',
+  ];
+  return nativeConfirm.some((w) => lower.includes(w));
+}
+
+function isCancelPhrase(lower) {
+  if (/\b(cancel|cancelled|nahi|na|no|ruko|mat|stop)\b/.test(lower)) return true;
+  const nativeCancel = [
+    'कैंसल', 'नहीं', 'रद्द',
+    'ரத்து', 'வேண்டாம்', 'கேன்சல்',
+    'ರದ್ದು', 'ಬೇಡ', 'ಕ್ಯಾನ್ಸಲ್',
+    'రద్దు', 'వద్దు',
+    'বাতিল', 'না',
+    'नको',
+  ];
+  return nativeCancel.some((w) => lower.includes(w));
+}
+
 function handleHandsFreeSpeech(rawText) {
   const lower = rawText.toLowerCase().trim();
-  const wakeRegex = /^(hey\s+|hi\s+|ok\s+)?(dhanda|danda|தந்தா)\b[,:\s]*/i;
-  const hasWakeWord = wakeRegex.test(lower);
+  const hasWakeWord = WAKE_REGEX.test(lower);
   const inWakeWindow = Date.now() < state.wakeActiveUntil;
 
-  if (state.pendingBill && /\b(confirm|haan|ha|yes|ok|okay|save|theek|thik|cancel|nahi|na|no|ruko)\b/.test(lower)) {
+  if (state.pendingBill && (isConfirmPhrase(lower) || isCancelPhrase(lower))) {
+    state.wakeActiveUntil = 0;
     handleTranscript(rawText);
     return;
   }
   if (!hasWakeWord && !inWakeWindow) {
-    document.getElementById('mic-status').textContent = `${tStr('wakeIdle')} (Ignored chatter)`;
+    document.getElementById('mic-status').textContent = tStr('wakeIdle');
     return;
   }
-  const stripped = rawText.replace(wakeRegex, '').trim();
+  const stripped = rawText.replace(WAKE_REGEX, '').trim();
   if (!stripped) {
     state.wakeActiveUntil = Date.now() + 12000;
+    document.getElementById('mic-button').classList.add('recording');
+    document.getElementById('topbar-mic-btn')?.classList.add('recording');
+    document.getElementById('audio-bars').classList.remove('hidden');
     document.getElementById('mic-status').textContent = 'Awake! Speak your command...';
     speak(tStr('wakeAck'));
     return;
@@ -728,13 +773,11 @@ async function handleTranscript(transcript) {
         return;
       }
     }
-    const confirmWords = ['confirm', 'haan', 'ha', 'yes', 'ok', 'okay', 'save', 'theek', 'thik', 'हाँ', 'ठीक', 'सेव', 'ஆம்', 'சரி', 'சேமி', 'ಹೌದು', 'ಸರಿ', 'ಉಳಿಸಿ', 'అవును', 'సరే', 'సేవ్', 'হ্যাঁ', 'ঠিক', 'সেভ', 'हो', 'सेव्ह'];
-    const cancelWords = ['cancel', 'nahi', 'na', 'no', 'ruko', 'mat', 'नहीं', 'रद्द', 'ரத்து', 'வேண்டாம்', 'ರದ್ದು', 'ಬೇಡ', 'రద్దు', 'వద్దు', 'বাতিল', 'না', 'नको'];
-    if (confirmWords.some((w) => lower.includes(w))) {
+    if (isConfirmPhrase(lower)) {
       await confirmPendingBill();
       return;
     }
-    if (cancelWords.some((w) => lower.includes(w))) {
+    if (isCancelPhrase(lower)) {
       cancelPendingBill();
       return;
     }

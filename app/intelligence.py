@@ -344,22 +344,29 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
     aliases: dict[str, str] = {
         # English variants / common misspellings / local street slang
         "tea": "chai", "teas": "chai", "chay": "chai", "chaay": "chai", "chaha": "chai",
-        "cha": "chai", "cutting chai": "chai", "cutting": "chai", "chai tea": "chai",
+        "cha": "chai", "chaa": "chai", "chah": "chai", "chaya": "chai", "chaiya": "chai",
+        "cutting chai": "chai", "cutting": "chai", "chai tea": "chai",
         "kadak": "chai", "kadak chai": "chai", "garam chai": "chai", "masala tea": "chai",
+        "ginger tea": "chai", "adrak chai": "chai", "elaichi chai": "chai", "black tea": "chai", "lemon tea": "chai",
         "coffee": "coffee", "coffees": "coffee", "kaapi": "coffee", "kapi": "coffee", "kofi": "coffee",
-        "cappuccino": "coffee", "cofee": "coffee", "filter coffee": "coffee", "bru": "coffee",
+        "cappuccino": "coffee", "cofee": "coffee", "filter coffee": "coffee", "filter kaapi": "coffee",
+        "degree coffee": "coffee", "bru": "coffee", "bru coffee": "coffee",
         "samosa": "samosa", "samosas": "samosa", "samose": "samosa", "samosay": "samosa",
-        "samoshe": "samosa", "somosa": "samosa", "singara": "samosa", "shingara": "samosa",
-        "bajji": "bajji", "bhajji": "bajji", "bhaji": "bajji", "bajiya": "bajji",
-        "bhajiya": "bajji", "pakora": "bajji", "pakoda": "bajji", "pakode": "bajji",
-        "pakodi": "bajji", "bonda": "bajji", "mirchi bajji": "bajji",
-        "vada": "vada", "vadas": "vada", "vade": "vada", "wade": "vada", "bada": "vada",
-        "medu vada": "vada", "meduvada": "vada", "batata vada": "vada", "garelu": "vada", "bora": "vada",
+        "samoshe": "samosa", "somosa": "samosa", "samossa": "samosa", "samosha": "samosa", "somosha": "samosa",
+        "singara": "samosa", "shingara": "samosa",
+        "bajji": "bajji", "bhajji": "bajji", "bhaji": "bajji", "bajiya": "bajji", "bajjiya": "bajji",
+        "bhajiya": "bajji", "bhajia": "bajji", "pakora": "bajji", "pakoda": "bajji", "pakode": "bajji",
+        "pakodi": "bajji", "bonda": "bajji", "mirchi bajji": "bajji", "aloo bonda": "bajji", "punugulu": "bajji",
+        "vada": "vada", "vadas": "vada", "vade": "vada", "wade": "vada", "wada": "vada", "bada": "vada",
+        "vadai": "vada", "medu vada": "vada", "meduvada": "vada", "medhu vada": "vada",
+        "ulundu vadai": "vada", "paruppu vadai": "vada", "masala vadai": "vada", "sambar vada": "vada", "dahi vada": "vada",
+        "batata vada": "vada", "garelu": "vada", "bora": "vada",
         "soda": "lemon_soda", "lemon soda": "lemon_soda", "lemon_soda": "lemon_soda",
         "leamon": "lemon_soda", "leamon soda": "lemon_soda", "nimbu soda": "lemon_soda",
         "nimbu pani": "lemon_soda", "nimbu": "lemon_soda", "lemonade": "lemon_soda",
-        "lime soda": "lemon_soda", "lime": "lemon_soda", "shikanji": "lemon_soda",
-        "goli soda": "lemon_soda", "sarbath": "lemon_soda", "sharbath": "lemon_soda",
+        "lime soda": "lemon_soda", "lime": "lemon_soda", "lime juice": "lemon_soda", "fresh lime": "lemon_soda",
+        "shikanji": "lemon_soda", "nimbu sharbat": "lemon_soda",
+        "goli soda": "lemon_soda", "sarbath": "lemon_soda", "sharbath": "lemon_soda", "nannari": "lemon_soda",
         # Hindi
         "चाय": "chai", "चाए": "chai", "चाई": "chai", "कड़क चाय": "chai", "कटिंग": "chai",
         "कॉफी": "coffee", "कॉफ़ी": "coffee",
@@ -437,19 +444,19 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "sale", "selling", "sell", "diya", "diye", "rupye", "rupees",
         "rupaya", "rs", "ka", "ki", "ke", "ko", "mein", "hai",
         "விற்றேன்", "விற்பனை", "ಮಾರಿದೆ", "ಮಾರಾಟ", "అమ్మాను", "बेचा",
-        "bika", "bikha", "dena", "de", "do",
+        "dena", "de", "do", "cup", "cups", "plate", "plates", "glass", "glasses",
+        "piece", "pieces", "कप", "प्लेट", "गिलास", "கப்", "பிளேட்", "கிளாஸ்",
+        "ಕಪ್", "ಪ್ಲೇಟ್", "ಗ್ಲಾಸ್", "with", "plus", "bhi", "भी", "ಕೂಡ", "కూడా",
     ]
     cleaned = text
     for noise in sale_noise:
         cleaned = re.sub(r"\b" + re.escape(noise) + r"\b", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
 
-    # Pattern: capture all (number, word) and (word, number) pairs
-    # Also handle conjunctions between items
+    # Remove English & regional conjunctions between items
     cleaned = re.sub(r"\b(aur|and|or|,|&)\b", " ", cleaned)
     cleaned = re.sub(r"[,&]", " ", cleaned)
-    # Remove Tamil/Kannada/Telugu conjunctions
-    cleaned = re.sub(r"\bமற்றும்\b|\bಮತ್ತು\b|\bమరియు\b|\bআর\b|\bआणि\b", " ", cleaned)
+    cleaned = re.sub(r"\b(?:और|आणि|এবং|আর|மற்றும்|ಮತ್ತು|మరియు)\b", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
 
     parsed_items = []
