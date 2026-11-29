@@ -111,8 +111,8 @@ def _normalize_number_words(text: str) -> str:
         "ಒಂದು": "1", "ಎರಡು": "2", "ಮೂರು": "3", "ನಾಲ್ಕು": "4", "ಐದು": "5",
         "ಆರು": "6", "ಏಳು": "7", "ಎಂಟು": "8", "ಒಂಬತ್ತು": "9", "ಹತ್ತು": "10",
         # Telugu Romanized + Script
-        "okati": "1", "moodu": "3", "naalugu": "4",
-        "ఒకటి": "1", "రెండు": "2", "మూడు": "3", "నాలుగు": "4", "అయిదు": "5", "ఐదు": "5",
+        "okati": "1", "oka": "1", "moodu": "3", "naalugu": "4",
+        "ఒకటి": "1", "ఒక": "1", "రెండు": "2", "మూడు": "3", "నాలుగు": "4", "అయిదు": "5", "ఐదు": "5",
         "ఆరు": "6", "ఏడు": "7", "ఎనిమిది": "8", "తొమ్మిది": "9", "పది": "10",
         # Bengali Romanized + Literary + Colloquial Script
         "dui": "2", "tin": "3", "ekta": "1", "duto": "2", "tinte": "3", "charte": "4", "panchta": "5",
@@ -289,8 +289,12 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         }
 
     # Check if it's an expense
-    # Avoid misclassifying menu items like "nimbu soda" or "lemon soda" as raw lemon expenses
-    expense_text = re.sub(r"\b(nimbu\s+soda|nimbu\s+pani|lemon\s+soda|tea\s+stall)\b", " ", text)
+    # Avoid misclassifying menu items like "nimbu soda" or "आलू भजिया" as raw ingredient expenses
+    expense_text = re.sub(
+        r"(?:nimbu\s+soda|nimbu\s+pani|lemon\s+soda|tea\s+stall|आलू\s+भजिया|आलू\s+बोंडा|aloo\s+bonda|aloo\s+bhajiya|बटाटा\s+भजी|बटाटा\s+वडा|batata\s+vada)",
+        " ",
+        text,
+    )
     is_expense = any(kw in expense_text for kw in expense_keywords)
     if is_expense and not any(w in text for w in ["becha", "bika", "sold", "bill"]):
         known_ingredients = {
