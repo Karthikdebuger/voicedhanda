@@ -2,16 +2,155 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from datetime import datetime, timedelta
+from typing import Optional
 import aiosqlite
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(BASE_DIR, "data", "voicedhanda.db")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+DB_PATH = os.path.join(DATA_DIR, "voicedhanda.db")
+STALLS_FILE = os.path.join(DATA_DIR, "stalls.json")
 
 
-async def init_db(db_path: str = DB_PATH) -> None:
+def _load_stalls_registry() -> dict:
+    """Load or initialize the multi-stall registry (always preserving the built-in Demo stall)."""
+    os.makedirs(DATA_DIR, exist_ok=True)
+    if os.path.exists(STALLS_FILE):
+        try:
+            with open(STALLS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and data.get("stalls"):
+                return data
+        except Exception:
+            pass
+    default_reg = {
+        "active_id": "demo",
+        "stalls": [
+            {
+                "id": "demo",
+                "shop_name": "Raju Tea Stall (Demo)",
+                "city": "Chennai",
+                "is_demo": True,
+                "db_file": "voicedhanda.db",
+            }
+        ],
+    }
+    _save_stalls_registry(default_reg)
+    return default_reg
+
+
+def _save_stalls_registry(reg: dict) -> None:
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(STALLS_FILE, "w", encoding="utf-8") as f:
+        json.dump(reg, f, indent=2)
+
+
+def get_active_db_path() -> str:
+    """Return the SQLite database path for the currently active stall."""
+    reg = _load_stalls_registry()
+    active_id = reg.get("active_id", "demo")
+    for s in reg.get("stalls", []):
+        if s["id"] == active_id:
+            return os.path.join(DATA_DIR, s["db_file"])
+    return DB_PATH
+
+
+def _db(db_path: Optional[str]) -> str:
+    return db_path or get_active_db_path()
+
+
+def list_stalls() -> dict:
+    """Return all registered stalls and the active stall ID."""
+    return _load_stalls_registry()
+
+
+async def create_stall(
+    shop_name: str,
+    city: str = "Chennai",
+    language: str = "hi-IN",
+    daily_target: float = 2000.0,
+    fresh: bool = True,
+) -> dict:
+    """Create a new isolated live stall database, pre-load menu/ingredients/recipes, and activate it."""
+    from app.seed_data import seed_demo_data
+
+    reg = _load_stalls_registry()
+    stall_id = f"stall_{int(time.time() * 1000)}"
+    db_file = f"{stall_id}.db"
+    new_db_path = os.path.join(DATA_DIR, db_file)
+
+    await init_db(new_db_path)
+    await seed_demo_data(new_db_path)
+    if fresh:
+        await clear_demo_transactions(new_db_path)
+    await update_vendor(
+        {
+            "shop_name": shop_name or "My Tea Stall",
+            "city": city or "Chennai",
+            "language": language or "hi-IN",
+            "daily_target": float(daily_target or 2000.0),
+            "is_demo": 0,
+        },
+        db_path=new_db_path,
+    )
+
+    stall_meta = {
+        "id": stall_id,
+        "shop_name": shop_name or "My Tea Stall",
+        "city": city or "Chennai",
+        "is_demo": False,
+        "db_file": db_file,
+    }
+    reg["stalls"].append(stall_meta)
+    reg["active_id"] = stall_id
+    _save_stalls_registry(reg)
+    return {"active_id": stall_id, "stall": stall_meta, "stalls": reg["stalls"]}
+
+
+async def switch_stall(stall_id: str) -> Optional[dict]:
+    """Switch the active stall (e.g., back to 'demo' or any live stall)."""
+    from app.seed_data import seed_demo_data
+
+    reg = _load_stalls_registry()
+    target = next((s for s in reg["stalls"] if s["id"] == stall_id), None)
+    if not target:
+        return None
+    target_db = os.path.join(DATA_DIR, target["db_file"])
+    await init_db(target_db)
+    if target.get("is_demo"):
+        await seed_demo_data(target_db)
+    reg["active_id"] = stall_id
+    _save_stalls_registry(reg)
+    return {"active_id": stall_id, "stall": target, "stalls": reg["stalls"]}
+
+
+def delete_stall(stall_id: str) -> Optional[dict]:
+    """Delete a live stall (never deletes the built-in Demo stall)."""
+    if stall_id == "demo":
+        return None
+    reg = _load_stalls_registry()
+    target = next((s for s in reg["stalls"] if s["id"] == stall_id), None)
+    if not target:
+        return None
+    reg["stalls"] = [s for s in reg["stalls"] if s["id"] != stall_id]
+    if reg.get("active_id") == stall_id:
+        reg["active_id"] = "demo"
+    _save_stalls_registry(reg)
+    db_path = os.path.join(DATA_DIR, target["db_file"])
+    if os.path.exists(db_path):
+        try:
+            os.remove(db_path)
+        except Exception:
+            pass
+    return reg
+
+
+async def init_db(db_path: Optional[str] = None) -> None:
     """Create all SQLite tables if they do not exist."""
+    db_path = _db(db_path)
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         await db.executescript(
             """
@@ -96,8 +235,9 @@ async def init_db(db_path: str = DB_PATH) -> None:
                 pass
 
 
-async def get_or_create_vendor(db_path: str = DB_PATH) -> dict:
+async def get_or_create_vendor(db_path: Optional[str] = None) -> dict:
     """Return the vendor config, creating a default row if none exists."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute("SELECT * FROM vendor_config ORDER BY id ASC LIMIT 1")
@@ -118,7 +258,7 @@ async def get_or_create_vendor(db_path: str = DB_PATH) -> dict:
         return dict(row)
 
 
-async def update_vendor(data: dict, db_path: str = DB_PATH) -> dict:
+async def update_vendor(data: dict, db_path: Optional[str] = None) -> dict:
     """Update vendor configuration."""
     vendor = await get_or_create_vendor(db_path)
     shop_name = data.get("shop_name", vendor["shop_name"])
@@ -129,6 +269,7 @@ async def update_vendor(data: dict, db_path: str = DB_PATH) -> dict:
     language = data.get("language", vendor["language"])
     is_demo = int(data.get("is_demo", vendor.get("is_demo", 1)))
 
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute(
@@ -145,8 +286,9 @@ async def update_vendor(data: dict, db_path: str = DB_PATH) -> dict:
         return dict(row)
 
 
-async def clear_demo_transactions(db_path: str = DB_PATH) -> None:
+async def clear_demo_transactions(db_path: Optional[str] = None) -> None:
     """Clear sample demo bills, expenses, and price history while keeping menu, ingredients, and recipes."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         await db.execute("DELETE FROM bills")
         await db.execute("DELETE FROM expenses")
@@ -155,8 +297,9 @@ async def clear_demo_transactions(db_path: str = DB_PATH) -> None:
         await db.commit()
 
 
-async def get_menu_items(db_path: str = DB_PATH) -> list[dict]:
+async def get_menu_items(db_path: Optional[str] = None) -> list[dict]:
     """Fetch all active menu items."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute("SELECT * FROM menu_items WHERE active = 1 ORDER BY id ASC")
@@ -169,10 +312,11 @@ async def add_menu_item(
     price: float,
     hindi_name: str = "",
     category: str = "snack",
-    db_path: str = DB_PATH,
+    db_path: Optional[str] = None,
 ) -> dict:
     """Add or update a menu item."""
     clean_name = name.strip().lower()
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute(
@@ -193,8 +337,9 @@ async def add_menu_item(
         return dict(row)
 
 
-async def update_menu_item(item_id: int, name: str, price: float, category: str = "snack", db_path: str = DB_PATH) -> dict | None:
+async def update_menu_item(item_id: int, name: str, price: float, category: str = "snack", db_path: Optional[str] = None) -> dict | None:
     """Update a menu item's name, price, and category."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute(
@@ -207,16 +352,18 @@ async def update_menu_item(item_id: int, name: str, price: float, category: str 
         return dict(row) if row else None
 
 
-async def delete_menu_item(item_id: int, db_path: str = DB_PATH) -> bool:
+async def delete_menu_item(item_id: int, db_path: Optional[str] = None) -> bool:
     """Soft-delete a menu item."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         cur = await db.execute("UPDATE menu_items SET active = 0 WHERE id = ?", (item_id,))
         await db.commit()
         return cur.rowcount > 0
 
 
-async def get_ingredients(db_path: str = DB_PATH) -> list[dict]:
+async def get_ingredients(db_path: Optional[str] = None) -> list[dict]:
     """Fetch all tracked ingredients."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute("SELECT * FROM ingredients ORDER BY id ASC")
@@ -230,10 +377,11 @@ async def add_ingredient(
     last_price: float = 0.0,
     current_stock: float = 5.0,
     min_stock: float = 2.0,
-    db_path: str = DB_PATH,
+    db_path: Optional[str] = None,
 ) -> dict:
     """Add or update an ingredient."""
     clean_name = name.strip().lower().replace(" ", "_")
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         await db.execute(
@@ -253,8 +401,9 @@ async def add_ingredient(
         return dict(await cur.fetchone())
 
 
-async def add_recipe(menu_item_name: str, ingredient_name: str, qty_per_unit: float, db_path: str = DB_PATH) -> dict | None:
+async def add_recipe(menu_item_name: str, ingredient_name: str, qty_per_unit: float, db_path: Optional[str] = None) -> dict | None:
     """Link a menu item to an ingredient with quantity consumed per unit sold."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         m_cur = await db.execute("SELECT id FROM menu_items WHERE LOWER(name) = ? AND active = 1", (menu_item_name.strip().lower(),))
@@ -283,8 +432,9 @@ async def add_recipe(menu_item_name: str, ingredient_name: str, qty_per_unit: fl
         return {"food": menu_item_name.strip().lower(), "ingredient": ingredient_name.strip().lower(), "qty_per_unit": float(qty_per_unit)}
 
 
-async def remove_recipe(menu_item_name: str, ingredient_name: str, db_path: str = DB_PATH) -> bool:
+async def remove_recipe(menu_item_name: str, ingredient_name: str, db_path: Optional[str] = None) -> bool:
     """Remove an ingredient link from a menu item's recipe."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         m_row = await (
@@ -328,11 +478,12 @@ async def save_bill(
     transcript: str = "",
     confirmed: bool = False,
     created_at: str | None = None,
-    db_path: str = DB_PATH,
+    db_path: Optional[str] = None,
 ) -> dict:
     """Save a bill. grand_total is ALWAYS computed in code."""
     normalized_items, grand_total = _normalize_bill_items(items)
     ts = created_at or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -378,8 +529,9 @@ async def _deduct_stock_for_items(db: aiosqlite.Connection, items: list[dict]) -
             )
 
 
-async def confirm_bill(bill_id: int, db_path: str = DB_PATH) -> dict | None:
+async def confirm_bill(bill_id: int, db_path: Optional[str] = None) -> dict | None:
     """Mark a pending bill as confirmed and deduct recipe stock."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute("SELECT * FROM bills WHERE id = ?", (bill_id,))
@@ -401,7 +553,7 @@ async def save_expense(
     items: list[dict],
     transcript: str = "",
     created_at: str | None = None,
-    db_path: str = DB_PATH,
+    db_path: Optional[str] = None,
 ) -> dict:
     """Save an expense and record any ingredient price changes."""
     normalized = []
@@ -409,6 +561,7 @@ async def save_expense(
     ts = created_at or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     price_alerts = []
 
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         for item in items:
@@ -485,9 +638,10 @@ async def save_expense(
         return res
 
 
-async def get_today_bills(db_path: str = DB_PATH) -> list[dict]:
+async def get_today_bills(db_path: Optional[str] = None) -> list[dict]:
     """Get all confirmed bills from today."""
     today_str = datetime.now().strftime("%Y-%m-%d")
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -507,9 +661,10 @@ async def get_today_bills(db_path: str = DB_PATH) -> list[dict]:
         return result
 
 
-async def get_today_expenses(db_path: str = DB_PATH) -> list[dict]:
+async def get_today_expenses(db_path: Optional[str] = None) -> list[dict]:
     """Get all expenses from today."""
     today_str = datetime.now().strftime("%Y-%m-%d")
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -529,7 +684,7 @@ async def get_today_expenses(db_path: str = DB_PATH) -> list[dict]:
         return result
 
 
-async def get_today_summary(db_path: str = DB_PATH) -> dict:
+async def get_today_summary(db_path: Optional[str] = None) -> dict:
     """Compute today's sales, expenses, profit, item count, and target verdict."""
     bills = await get_today_bills(db_path)
     expenses = await get_today_expenses(db_path)
@@ -553,11 +708,12 @@ async def get_today_summary(db_path: str = DB_PATH) -> dict:
     }
 
 
-async def get_weekly_summary(db_path: str = DB_PATH) -> dict:
+async def get_weekly_summary(db_path: Optional[str] = None) -> dict:
     """Get last 7 days revenue, expenses, profit, and daily breakdown."""
     today = datetime.now().date()
     start_date = (today - timedelta(days=6)).strftime("%Y-%m-%d")
 
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -610,9 +766,10 @@ async def get_weekly_summary(db_path: str = DB_PATH) -> dict:
     }
 
 
-async def get_top_items(days: int = 7, db_path: str = DB_PATH) -> list[dict]:
+async def get_top_items(days: int = 7, db_path: Optional[str] = None) -> list[dict]:
     """Aggregate top selling menu items over the last N days."""
     start_date = (datetime.now().date() - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -636,9 +793,10 @@ async def get_top_items(days: int = 7, db_path: str = DB_PATH) -> list[dict]:
     return sorted(totals.values(), key=lambda x: x["revenue"], reverse=True)
 
 
-async def get_sales_by_day(days: int = 30, db_path: str = DB_PATH) -> list[dict]:
+async def get_sales_by_day(days: int = 30, db_path: Optional[str] = None) -> list[dict]:
     """Return daily sales totals for the last N days."""
     start_date = (datetime.now().date() - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -655,9 +813,10 @@ async def get_sales_by_day(days: int = 30, db_path: str = DB_PATH) -> list[dict]
         return [{"date": r["date"], "total": round(float(r["total"] or 0), 2)} for r in rows]
 
 
-async def get_price_changes(days: int = 30, db_path: str = DB_PATH) -> list[dict]:
+async def get_price_changes(days: int = 30, db_path: Optional[str] = None) -> list[dict]:
     """Return recent ingredient price changes."""
     start_date = (datetime.now().date() - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cursor = await db.execute(
@@ -682,7 +841,7 @@ async def get_price_changes(days: int = 30, db_path: str = DB_PATH) -> list[dict
         return result
 
 
-async def get_today_ingredient_usage(db_path: str = DB_PATH) -> dict:
+async def get_today_ingredient_usage(db_path: Optional[str] = None) -> dict:
     """Compute today's recipe-based ingredient consumption, restock alerts, and menu recipes."""
     bills = await get_today_bills(db_path)
     sold_counts: dict[str, float] = {}
@@ -691,6 +850,7 @@ async def get_today_ingredient_usage(db_path: str = DB_PATH) -> dict:
             name = str(item.get("name", "")).strip().lower()
             sold_counts[name] = sold_counts.get(name, 0.0) + float(item.get("qty", 0))
 
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         ing_cur = await db.execute("SELECT * FROM ingredients ORDER BY name ASC")
@@ -756,10 +916,11 @@ async def restock_ingredient(
     name: str,
     qty: float,
     price: float | None = None,
-    db_path: str = DB_PATH,
+    db_path: Optional[str] = None,
 ) -> dict | None:
     """Add stock to an ingredient (and optionally log an expense if price > 0)."""
     clean_name = name.strip().lower()
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute("SELECT * FROM ingredients WHERE LOWER(name) = ?", (clean_name,))
@@ -789,9 +950,10 @@ async def restock_ingredient(
     }
 
 
-async def get_day_summary(date_str: str, db_path: str = DB_PATH) -> dict:
+async def get_day_summary(date_str: str, db_path: Optional[str] = None) -> dict:
     """Get full sales, expenses, profit, bills, and advice context for a particular date (YYYY-MM-DD)."""
     vendor = await get_or_create_vendor(db_path)
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         b_cur = await db.execute(
@@ -850,10 +1012,11 @@ async def get_transactions(
     date_str: str | None = None,
     product: str | None = None,
     limit: int = 100,
-    db_path: str = DB_PATH,
+    db_path: Optional[str] = None,
 ) -> list[dict]:
     """Return unified, filterable transaction history (sales & expenses)."""
     results = []
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         if tx_type in ("all", "sale"):
@@ -906,19 +1069,21 @@ async def get_transactions(
     return results[:limit]
 
 
-async def delete_transaction(tx_type: str, tx_id: int, db_path: str = DB_PATH) -> bool:
+async def delete_transaction(tx_type: str, tx_id: int, db_path: Optional[str] = None) -> bool:
     """Delete a confirmed bill or expense by ID."""
     table = "bills" if tx_type == "sale" else "expenses"
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         cur = await db.execute(f"DELETE FROM {table} WHERE id = ?", (tx_id,))
         await db.commit()
         return cur.rowcount > 0
 
 
-async def get_range_report(start_date: str, end_date: str, db_path: str = DB_PATH) -> dict:
+async def get_range_report(start_date: str, end_date: str, db_path: Optional[str] = None) -> dict:
     """Compute sales, expenses, profit, top items, and daily breakdown for a date range."""
     vendor = await get_or_create_vendor(db_path)
     daily_target = float(vendor.get("daily_target", 2000.0))
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         b_cur = await db.execute(
@@ -991,12 +1156,13 @@ async def get_range_report(start_date: str, end_date: str, db_path: str = DB_PAT
     }
 
 
-async def get_weekday_averages(weekday_num: int, db_path: str = DB_PATH) -> dict:
+async def get_weekday_averages(weekday_num: int, db_path: Optional[str] = None) -> dict:
     """
     Compute average item quantities sold on a given Python weekday (0=Mon .. 6=Sun).
     SQLite strftime('%w') uses 0=Sun, 1=Mon .. 6=Sat.
     """
     sqlite_w = str((weekday_num + 1) % 7)
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
@@ -1026,8 +1192,9 @@ async def get_weekday_averages(weekday_num: int, db_path: str = DB_PATH) -> dict
     }
 
 
-async def reset_demo_database(db_path: str = DB_PATH) -> None:
+async def reset_demo_database(db_path: Optional[str] = None) -> None:
     """Wipe all tables so seed_demo_data() can restore clean demo data."""
+    db_path = _db(db_path)
     async with aiosqlite.connect(db_path) as db:
         await db.executescript(
             """

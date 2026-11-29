@@ -26,7 +26,9 @@ from app.database import (
     add_recipe,
     clear_demo_transactions,
     confirm_bill,
+    create_stall,
     delete_menu_item,
+    delete_stall,
     delete_transaction,
     get_day_summary,
     get_menu_items,
@@ -43,11 +45,13 @@ from app.database import (
     get_weekday_averages,
     get_weekly_summary,
     init_db,
+    list_stalls,
     remove_recipe,
     reset_demo_database,
     restock_ingredient,
     save_bill,
     save_expense,
+    switch_stall,
     update_menu_item,
     update_vendor,
 )
@@ -468,6 +472,48 @@ async def api_demo_reset():
 async def api_stall_fresh():
     await clear_demo_transactions()
     return {"fresh": True}
+
+
+class CreateStallRequest(BaseModel):
+    shop_name: str
+    city: str = "Chennai"
+    language: str = "hi-IN"
+    daily_target: float = 2000.0
+    fresh: bool = True
+
+
+@app.get("/api/stalls")
+async def api_list_stalls():
+    return list_stalls()
+
+
+@app.post("/api/stalls")
+async def api_create_stall(payload: CreateStallRequest):
+    return await create_stall(
+        shop_name=payload.shop_name,
+        city=payload.city,
+        language=payload.language,
+        daily_target=payload.daily_target,
+        fresh=payload.fresh,
+    )
+
+
+@app.post("/api/stalls/{stall_id}/activate")
+async def api_activate_stall(stall_id: str):
+    res = await switch_stall(stall_id)
+    if not res:
+        raise HTTPException(status_code=404, detail="Stall not found")
+    return res
+
+
+@app.delete("/api/stalls/{stall_id}")
+async def api_delete_stall(stall_id: str):
+    if stall_id == "demo":
+        raise HTTPException(status_code=400, detail="Built-in Demo stall cannot be deleted")
+    res = delete_stall(stall_id)
+    if not res:
+        raise HTTPException(status_code=404, detail="Stall not found")
+    return res
 
 
 @app.get("/")

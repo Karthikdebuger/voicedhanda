@@ -1123,6 +1123,63 @@ async function checkHealth() {
   } catch (_) {}
 }
 
+async function loadStalls() {
+  try {
+    const data = await api('GET', '/api/stalls');
+    const stalls = data.stalls || [];
+    const activeId = data.active_id || 'demo';
+
+    const switcher = document.getElementById('stall-switcher');
+    if (switcher) {
+      switcher.innerHTML = stalls
+        .map((s) => `<option value="${s.id}" ${s.id === activeId ? 'selected' : ''}>${s.shop_name}${s.is_demo ? '' : ' (Live)'}</option>`)
+        .join('');
+    }
+
+    const list = document.getElementById('settings-stalls-list');
+    if (list) {
+      list.innerHTML = stalls
+        .map((s) => {
+          const isActive = s.id === activeId;
+          const badge = s.is_demo
+            ? '<span class="badge badge-amber">DEMO</span>'
+            : '<span class="badge badge-emerald">LIVE</span>';
+          const switchBtn = isActive
+            ? '<span class="badge badge-emerald">Active</span>'
+            : `<button class="btn btn-outline btn-sm" type="button" onclick="activateStall('${s.id}')">Switch</button>`;
+          const delBtn = s.is_demo
+            ? ''
+            : `<button class="icon-btn" type="button" onclick="removeStall('${s.id}', '${s.shop_name.replace(/'/g, "\\'")}')" title="Remove Stall"><i data-lucide="trash-2"></i></button>`;
+          return `<div class="list-row"><div><strong>${s.shop_name}</strong> ${badge}<div class="muted-xs">${s.city || 'India'}</div></div><div style="display:flex;align-items:center;gap:8px;">${switchBtn}${delBtn}</div></div>`;
+        })
+        .join('');
+      refreshIcons();
+    }
+  } catch (_) {}
+}
+
+window.activateStall = async function (stallId) {
+  await api('POST', `/api/stalls/${encodeURIComponent(stallId)}/activate`);
+  state.pendingBill = null;
+  document.getElementById('receipt-card')?.classList.add('hidden');
+  document.getElementById('receipt-empty')?.classList.remove('hidden');
+  await loadSetup();
+  await loadStalls();
+  await refreshGlobalBadges();
+  switchView(state.currentView);
+  showToast(`Switched to ${state.vendor?.shop_name || stallId}`, 'success');
+};
+
+window.removeStall = async function (stallId, shopName) {
+  if (!window.confirm(`Permanently remove stall "${shopName}" and its ledger? (Demo stall stays safe)`)) return;
+  await api('DELETE', `/api/stalls/${encodeURIComponent(stallId)}`);
+  await loadSetup();
+  await loadStalls();
+  await refreshGlobalBadges();
+  switchView(state.currentView);
+  showToast(`Removed stall "${shopName}"`, 'info');
+};
+
 async function loadSetup() {
   try {
     const v = await api('GET', '/api/setup');
@@ -1394,6 +1451,7 @@ async function loadSettings() {
     document.getElementById('setup-language').value = state.vendor.language || 'hi-IN';
   }
   const menu = await api('GET', '/api/menu');
+  await loadStalls();
   document.getElementById('settings-menu-list').innerHTML = menu
     .map((m) => `<div class="list-row"><span><strong>${m.name}</strong></span><div style="display:flex;align-items:center;gap:8px;"><strong>${formatCurrency(m.price)}</strong><button class="icon-btn" type="button" onclick="deleteMenu(${m.id})" title="Delete"><i data-lucide="trash-2"></i></button></div></div>`)
     .join('');
@@ -1448,25 +1506,27 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Landing & Onboarding CTAs
   document.getElementById('btn-hero-try').addEventListener('click', () => enterWorkspace('billing', false));
-  document.getElementById('btn-hero-demo').addEventListener('click', () => enterWorkspace('dashboard', true));
-  document.getElementById('btn-landing-demo').addEventListener('click', () => enterWorkspace('dashboard', true));
+  document.getElementById('btn-hero-demo').addEventListener('click', async () => { await activateStall('demo'); enterWorkspace('dashboard', true); });
+  document.getElementById('btn-landing-demo').addEventListener('click', async () => { await activateStall('demo'); enterWorkspace('dashboard', true); });
   document.getElementById('btn-footer-app').addEventListener('click', () => enterWorkspace('dashboard', false));
   document.getElementById('btn-landing-setup').addEventListener('click', () => { enterWorkspace('dashboard', false); openOnboarding(); });
+  document.getElementById('btn-add-stall-sidebar')?.addEventListener('click', openOnboarding);
+  document.getElementById('btn-add-stall-settings')?.addEventListener('click', openOnboarding);
+  document.getElementById('stall-switcher')?.addEventListener('change', (e) => activateStall(e.target.value));
   document.getElementById('btn-open-onboarding').addEventListener('click', openOnboarding);
   document.getElementById('btn-skip-onboarding').addEventListener('click', () => document.getElementById('onboarding-modal').classList.add('hidden'));
   document.getElementById('btn-onb-prev').addEventListener('click', () => { if (state.onboardingStep > 1) { state.onboardingStep -= 1; renderOnboardingStep(); } });
   document.getElementById('btn-onb-next').addEventListener('click', async () => {
     if (state.onboardingStep === 1) {
-      await api('POST', '/api/setup', {
-        shop_name: document.getElementById('onb-shop').value.trim(),
-        city: document.getElementById('onb-city').value.trim(),
+      await api('POST', '/api/stalls', {
+        shop_name: document.getElementById('onb-shop').value.trim() || 'My Tea Stall',
+        city: document.getElementById('onb-city').value.trim() || 'Chennai',
         language: document.getElementById('onb-lang').value,
-        is_demo: 0,
+        fresh: Boolean(document.getElementById('onb-fresh')?.checked),
       });
-      if (document.getElementById('onb-fresh')?.checked) {
-        await api('POST', '/api/stall/fresh');
-      }
       await loadSetup();
+      await loadStalls();
+      await refreshGlobalBadges();
       switchView(state.currentView);
     } else if (state.onboardingStep === 3) {
       await api('POST', '/api/setup', { daily_target: Number(document.getElementById('onb-target').value) });
@@ -1490,7 +1550,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
   document.getElementById('btn-back-landing').addEventListener('click', backToLanding);
-  document.getElementById('btn-run-guided-demo').addEventListener('click', () => {
+  document.getElementById('btn-run-guided-demo').addEventListener('click', async () => {
+    await activateStall('demo');
     switchView('dashboard');
     document.getElementById('guided-demo-card').classList.remove('hidden');
   });
@@ -1619,6 +1680,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await checkHealth();
   await loadSetup();
+  await loadStalls();
   await refreshGlobalBadges();
   initSpeechRecognition();
 });
