@@ -163,6 +163,16 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
             return "piece"
         return "kg"
 
+    def _strip_tokens(src: str, words_to_remove: list[str]) -> str:
+        """Remove whole words/phrases safely without corrupting substrings inside other words (e.g., 'in' in 'ginger')."""
+        out = src
+        for w in sorted(set(words_to_remove), key=len, reverse=True):
+            if w.isascii():
+                out = re.sub(r"\b" + re.escape(w) + r"\b", " ", out)
+            else:
+                out = re.sub(r"(?:^|\s)" + re.escape(w) + r"(?=$|\s)", " ", out)
+        return re.sub(r"\s+", " ", out).strip()
+
     # 2. Add Ingredient by voice in all 7 languages (any word order):
     # e.g. "add ingredient ginger 3 kg", "सामान जोड़ो अदरक 3 किलो", "இஞ்சி 3 கிலோ பொருள் சேர்"
     ing_kws = [
@@ -182,9 +192,7 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "కు", "లో", "నుండి", "তে", "থেকে", "এর", "मध्ये", "मधून", "ला",
     ]
     if any(k in text for k in ing_kws) and re.search(r"\d", text):
-        strip_ing = ing_kws + add_action_words + prep_words
-        cleaned_ing = re.sub("|".join(re.escape(w) for w in strip_ing), " ", text)
-        cleaned_ing = re.sub(r"\s+", " ", cleaned_ing).strip()
+        cleaned_ing = _strip_tokens(text, ing_kws + add_action_words + prep_words)
         m1 = re.search(r"([^\d\s]+)\s+(\d+(?:\.\d+)?)\s*([^\d\s]+)?", cleaned_ing)
         m2 = re.search(r"(\d+(?:\.\d+)?)\s*([^\d\s]+)?\s+([^\d\s]+)", cleaned_ing)
         if m1:
@@ -227,11 +235,7 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
     rec_kws = ["recipe", "रेसिपी", "सெய்முறை", "ಪಾಕವಿಧಾನ", "వంటకం", "রেসিপি", "पाककृती"]
     if any(k in text for k in rec_kws):
         if any(rv in text for rv in remove_verbs):
-            cleaned_rem = re.sub(
-                "|".join(re.escape(w) for w in rec_kws + remove_verbs + prep_words),
-                " ",
-                text,
-            )
+            cleaned_rem = _strip_tokens(text, rec_kws + remove_verbs + prep_words)
             parts = [_canon(p) for p in cleaned_rem.split() if p]
             if len(parts) >= 2:
                 ing_cand, food_cand = parts[0], parts[1]
@@ -244,8 +248,7 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
                     "source": "fallback",
                 }
         elif re.search(r"\d", text):
-            cleaned_rec = re.sub("|".join(re.escape(w) for w in rec_kws + add_action_words + prep_words), " ", text)
-            cleaned_rec = re.sub(r"\s+", " ", cleaned_rec).strip()
+            cleaned_rec = _strip_tokens(text, rec_kws + add_action_words + prep_words)
             known_foods = {m["name"].lower() for m in menu_items}
             tokens_r = [t for t in cleaned_rec.split() if t]
             nums_r = [t for t in tokens_r if re.match(r"^\d+(?:\.\d+)?$", t)]
