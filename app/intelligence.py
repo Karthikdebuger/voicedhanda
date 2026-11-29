@@ -268,7 +268,14 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
     ]
     if any(k in text for k in menu_kws) and any(rv in text for rv in remove_verbs):
         cleaned_rm = re.sub(
-            "|".join(re.escape(w) for w in menu_kws + remove_verbs + ["from", "in", "the", "se", "से", "में", "இல்", "ಇಂದ", "నుండి", "থেকে", "मधून"]),
+            "|".join(
+                re.escape(w)
+                for w in menu_kws + remove_verbs + [
+                    "from", "in", "the", "se", "mein", "karo", "kar", "do", "please",
+                    "pannu", "panna", "maadu", "cheyyi", "koro", "kara",
+                    "से", "में", "இல்", "ಇಂದ", "నుండి", "থেকে", "मधून",
+                ]
+            ),
             " ",
             text,
         )
@@ -289,7 +296,8 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
     ]
     if text.startswith("add ") or any(t in text for t in menu_add_triggers):
         strip_words = menu_add_triggers + [
-            "add", "new", "item", "menu", "to", "in", "on", "mein", "में", "पर",
+            "add", "new", "item", "menu", "to", "in", "on", "mein", "karo", "kar", "do", "please",
+            "pannu", "panna", "maadu", "cheyyi", "koro", "kara", "में", "पर",
             "க்கு", "ಗೆ", "కు", "তে", "मध्ये", "price", "rs", "rupye",
             "रुपये", "ரூபாய்", "ರೂಪಾಯಿ", "రూపాయలు", "টাকা",
         ]

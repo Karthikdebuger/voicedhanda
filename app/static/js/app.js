@@ -44,6 +44,8 @@ const UI_STRINGS = {
     updatedItem: (n, q) => `${n} ab ${q} ho gaya.`,
     menuRemoved: (n) => `${n} menu se hata diya.`,
     recipeRemoved: (f, i) => `${f} recipe se ${i} hata diya.`,
+    confirmAction: (d) => `${d} Confirm karein ya cancel?`,
+    actionFailed: 'Yeh kaam poora nahi ho saka. Kripya item ka naam check karein.',
   },
   'ta-IN': {
     billPreview: (t) => `பில் மொத்தம் ${t} ரூபாய். உறுதிப்படுத்த Confirm சொல்லவும்.`,
@@ -90,6 +92,8 @@ const UI_STRINGS = {
     updatedItem: (n, q) => `${n} எண்ணிக்கை ${q} ஆக மாற்றப்பட்டது.`,
     menuRemoved: (n) => `மெனுவில் இருந்து ${n} நீக்கப்பட்டது.`,
     recipeRemoved: (f, i) => `${f} செய்முறையிலிருந்து ${i} நீக்கப்பட்டது.`,
+    confirmAction: (d) => `${d} உறுதிப்படுத்த Confirm அல்லது ரத்து சொல்லவும்.`,
+    actionFailed: 'செயல்படுத்த முடியவில்லை. பொருளின் பெயரைச் சரிபார்க்கவும்.',
   },
   'kn-IN': {
     billPreview: (t) => `ಬಿಲ್ ಒಟ್ಟು ${t} ರೂಪಾಯಿ. ದೃಢೀಕರಿಸಲು Confirm ಹೇಳಿ.`,
@@ -136,6 +140,8 @@ const UI_STRINGS = {
     updatedItem: (n, q) => `${n} ಪ್ರಮಾಣ ${q} ಆಗಿದೆ.`,
     menuRemoved: (n) => `ಮೆನುವಿನಿಂದ ${n} ತೆಗೆದುಹಾಕಲಾಗಿದೆ.`,
     recipeRemoved: (f, i) => `${f} ಪಾಕವಿಧಾನದಿಂದ ${i} ತೆಗೆದುಹಾಕಲಾಗಿದೆ.`,
+    confirmAction: (d) => `${d} ದೃಢೀಕರಿಸಲು Confirm ಅಥವಾ ರದ್ದು ಹೇಳಿ.`,
+    actionFailed: 'ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಹೆಸರನ್ನು ಪರಿಶೀಲಿಸಿ.',
   },
   'te-IN': {
     billPreview: (t) => `బిల్ మొత్తం ${t} రూపాయలు. Confirm చెప్పండి.`,
@@ -182,6 +188,8 @@ const UI_STRINGS = {
     updatedItem: (n, q) => `${n} పరిమాణం ${q} కు మార్చబడింది.`,
     menuRemoved: (n) => `మెనూ నుండి ${n} తొలగించబడింది.`,
     recipeRemoved: (f, i) => `${f} వంటకం నుండి ${i} తొలగించబడింది.`,
+    confirmAction: (d) => `${d} Confirm లేదా Cancel చెప్పండి.`,
+    actionFailed: 'పూర్తి చేయలేకపోయాము. పేరును తనిఖీ చేయండి.',
   },
   'en-IN': {
     billPreview: (t) => `Bill total is ${t} rupees. Say confirm or tap Confirm.`,
@@ -228,6 +236,8 @@ const UI_STRINGS = {
     updatedItem: (n, q) => `Updated ${n} to ${q}.`,
     menuRemoved: (n) => `Removed ${n} from menu.`,
     recipeRemoved: (f, i) => `Removed ${i} from ${f} recipe.`,
+    confirmAction: (d) => `${d} Say Confirm to proceed or Cancel to reject.`,
+    actionFailed: 'Could not complete that action. Please check the item name.',
   },
   'bn-IN': {
     billPreview: (t) => `বিল মোট ${t} টাকা। নিশ্চিত করতে Confirm বলুন।`,
@@ -274,6 +284,8 @@ const UI_STRINGS = {
     updatedItem: (n, q) => `${n} এখন ${q} হয়েছে।`,
     menuRemoved: (n) => `মেনু থেকে ${n} সরানো হয়েছে।`,
     recipeRemoved: (f, i) => `${f} রেসিপি থেকে ${i} সরানো হয়েছে।`,
+    confirmAction: (d) => `${d} নিশ্চিত করতে Confirm অথবা বাতিল বলুন।`,
+    actionFailed: 'কাজটি সম্পন্ন করা যায়নি। নামটি পরীক্ষা করুন।',
   },
   'mr-IN': {
     billPreview: (t) => `बिल एकूण ${t} रुपये. खात्री करण्यासाठी Confirm म्हणा.`,
@@ -320,6 +332,8 @@ const UI_STRINGS = {
     updatedItem: (n, q) => `${n} आता ${q} झाले आहे.`,
     menuRemoved: (n) => `मेनूमधून ${n} काढले आहे.`,
     recipeRemoved: (f, i) => `${f} पाककृतीमधून ${i} काढले आहे.`,
+    confirmAction: (d) => `${d} खात्री करण्यासाठी Confirm किंवा रद्द म्हणा.`,
+    actionFailed: 'ही क्रिया पूर्ण होऊ शकली नाही. नाव तपासा.',
   },
 };
 
@@ -856,13 +870,7 @@ async function handleTranscript(transcript) {
       speak(tStr('billPreview', Math.round(total)));
     } else if (parsed.intent === 'restock' && parsed.items?.length) {
       const rItem = parsed.items[0];
-      const res = await api('POST', '/api/restock', { ingredient: rItem.ingredient, qty: rItem.qty });
-      const msg = tStr('restockedMsg', res.ingredient, res.current_stock, res.unit);
-      showFeedback(msg);
-      speak(msg);
-      showToast(msg, 'success');
-      await refreshGlobalBadges();
-      if (state.currentView === 'inventory') await loadInventory();
+      queueActionConfirm('restock', rItem, `Restock ${rItem.ingredient} (+${rItem.qty})`);
     } else if (parsed.intent === 'navigate' && parsed.view) {
       switchView(parsed.view);
       const viewKeyMap = {
@@ -876,69 +884,22 @@ async function handleTranscript(transcript) {
       speak(msg);
     } else if (parsed.intent === 'add_ingredient' && parsed.items?.length) {
       const ing = parsed.items[0];
-      const saved = await api('POST', '/api/ingredients', {
-        name: ing.name,
-        unit: ing.unit || 'kg',
-        current_stock: Number(ing.current_stock || 5),
-        min_stock: 2.0,
-      });
-      const msg = tStr('addedIngredient', saved.name, saved.current_stock, saved.unit);
-      showFeedback(msg);
-      speak(msg);
-      showToast(msg, 'success');
-      if (state.currentView === 'inventory') await loadInventory();
+      queueActionConfirm('add_ingredient', ing, `Add ingredient: ${ing.name} (${ing.current_stock || 5} ${ing.unit || 'kg'})`);
     } else if (parsed.intent === 'add_recipe' && parsed.items?.length) {
       const rec = parsed.items[0];
-      await api('POST', '/api/recipes', {
-        food: rec.food,
-        ingredient: rec.ingredient,
-        qty_per_unit: Number(rec.qty_per_unit),
-      });
-      const msg = tStr('recipeSaved', rec.food, rec.qty_per_unit, rec.ingredient);
-      showFeedback(msg);
-      speak(msg);
-      showToast(msg, 'success');
-      if (state.currentView === 'inventory') await loadInventory();
+      queueActionConfirm('add_recipe', rec, `Save recipe: ${rec.food} uses ${rec.qty_per_unit} ${rec.ingredient}`);
     } else if (parsed.intent === 'remove_recipe' && parsed.items?.length) {
       const rec = parsed.items[0];
-      await api('DELETE', `/api/recipes?food=${encodeURIComponent(rec.food)}&ingredient=${encodeURIComponent(rec.ingredient)}`);
-      const msg = tStr('recipeRemoved', rec.food, rec.ingredient);
-      showFeedback(msg);
-      speak(msg);
-      showToast(msg, 'info');
-      if (state.currentView === 'inventory') await loadInventory();
+      queueActionConfirm('remove_recipe', rec, `Remove ${rec.ingredient} from ${rec.food} recipe`);
     } else if (parsed.intent === 'remove_menu' && parsed.items?.length) {
       const targetName = parsed.items[0].name.toLowerCase();
-      const menuList = await api('GET', '/api/menu');
-      const found = menuList.find((m) => m.name.toLowerCase() === targetName || m.name.toLowerCase().includes(targetName));
-      if (found) {
-        await api('DELETE', `/api/menu/${found.id}`);
-        const msg = tStr('menuRemoved', found.name);
-        showFeedback(msg);
-        speak(msg);
-        showToast(msg, 'info');
-        if (state.currentView === 'settings') await loadSettings();
-      } else {
-        const msg = tStr('notUnderstood');
-        showFeedback(msg);
-        showToast(`Menu item '${targetName}' not found`, 'info');
-      }
+      queueActionConfirm('remove_menu', { name: targetName }, `Remove menu item: ${targetName}`);
     } else if (parsed.intent === 'setup' && parsed.items?.length) {
       const sItem = parsed.items[0];
       if (sItem.type === 'target') {
-        await api('POST', '/api/setup', { daily_target: sItem.daily_target });
-        await loadSetup();
-        const msg = tStr('targetUpdated', sItem.daily_target);
-        showFeedback(msg);
-        speak(msg);
-        showToast(msg, 'success');
+        queueActionConfirm('setup_target', sItem, `Set daily target to ₹${sItem.daily_target}`);
       } else if (sItem.type === 'menu') {
-        await api('POST', '/api/menu', { name: sItem.name, price: sItem.price });
-        const msg = tStr('menuAdded', sItem.name, sItem.price);
-        showFeedback(msg);
-        speak(msg);
-        showToast(msg, 'success');
-        if (state.currentView === 'settings') await loadSettings();
+        queueActionConfirm('setup_menu', sItem, `Add menu item: ${sItem.name} (₹${sItem.price})`);
       }
     } else if (parsed.intent === 'query') {
       const msg = parsed.response_text || 'Check today summary.';
@@ -955,11 +916,39 @@ async function handleTranscript(transcript) {
   }
 }
 
+function queueActionConfirm(actionType, payload, previewLabel) {
+  if (state.currentView !== 'billing') switchView('billing');
+  state.pendingBill = {
+    mode: 'action',
+    actionType,
+    payload,
+    items: [{ name: previewLabel, qty: 1, price: Number(payload.price || 0) }],
+    transcript: previewLabel,
+  };
+  renderReceipt(state.pendingBill.items, 'action');
+  const promptMsg = tStr('confirmAction', previewLabel);
+  showFeedback(promptMsg);
+  speak(promptMsg);
+}
+
 function renderReceipt(items, mode = 'bill') {
   document.getElementById('receipt-empty').classList.add('hidden');
   document.getElementById('receipt-card').classList.remove('hidden');
   document.getElementById('receipt-type-label').textContent =
-    mode === 'bill' ? 'BILL PREVIEW — CONFIRM TO SAVE' : 'EXPENSE PREVIEW — CONFIRM TO SAVE';
+    mode === 'bill'
+      ? 'BILL PREVIEW — CONFIRM TO SAVE'
+      : mode === 'expense'
+        ? 'EXPENSE PREVIEW — CONFIRM TO SAVE'
+        : 'ACTION PREVIEW — CONFIRM TO EXECUTE';
+
+  if (mode === 'action') {
+    document.getElementById('receipt-items').innerHTML = items
+      .map((item) => `<div class="receipt-row"><strong>${item.name}</strong></div>`)
+      .join('');
+    document.getElementById('receipt-grand-total').textContent = items[0]?.price ? formatCurrency(items[0].price) : 'Confirm?';
+    refreshIcons();
+    return;
+  }
 
   const grandTotal = items.reduce((sum, i) => sum + Number(i.qty || 0) * Number(i.price || 0), 0);
   document.getElementById('receipt-items').innerHTML = items
@@ -1002,6 +991,68 @@ function showFeedback(text) {
 
 async function confirmPendingBill() {
   if (!state.pendingBill) return;
+
+  if (state.pendingBill.mode === 'action') {
+    const { actionType, payload } = state.pendingBill;
+    document.getElementById('receipt-card').classList.add('hidden');
+    document.getElementById('receipt-empty').classList.remove('hidden');
+    state.pendingBill = null;
+    try {
+      let msg = '';
+      if (actionType === 'restock') {
+        const res = await api('POST', '/api/restock', { ingredient: payload.ingredient, qty: payload.qty });
+        msg = tStr('restockedMsg', res.ingredient, res.current_stock, res.unit);
+        await refreshGlobalBadges();
+        if (state.currentView === 'inventory') await loadInventory();
+      } else if (actionType === 'add_ingredient') {
+        const saved = await api('POST', '/api/ingredients', {
+          name: payload.name,
+          unit: payload.unit || 'kg',
+          current_stock: Number(payload.current_stock || 5),
+          min_stock: 2.0,
+        });
+        msg = tStr('addedIngredient', saved.name, saved.current_stock, saved.unit);
+        if (state.currentView === 'inventory') await loadInventory();
+      } else if (actionType === 'add_recipe') {
+        await api('POST', '/api/recipes', {
+          food: payload.food,
+          ingredient: payload.ingredient,
+          qty_per_unit: Number(payload.qty_per_unit),
+        });
+        msg = tStr('recipeSaved', payload.food, payload.qty_per_unit, payload.ingredient);
+        if (state.currentView === 'inventory') await loadInventory();
+      } else if (actionType === 'remove_recipe') {
+        await api('DELETE', `/api/recipes?food=${encodeURIComponent(payload.food)}&ingredient=${encodeURIComponent(payload.ingredient)}`);
+        msg = tStr('recipeRemoved', payload.food, payload.ingredient);
+        if (state.currentView === 'inventory') await loadInventory();
+      } else if (actionType === 'remove_menu') {
+        const menuList = await api('GET', '/api/menu');
+        const found = menuList.find((m) => m.name.toLowerCase() === payload.name || m.name.toLowerCase().includes(payload.name));
+        if (!found) throw new Error('Menu item not found');
+        await api('DELETE', `/api/menu/${found.id}`);
+        msg = tStr('menuRemoved', found.name);
+        if (state.currentView === 'settings') await loadSettings();
+      } else if (actionType === 'setup_target') {
+        await api('POST', '/api/setup', { daily_target: payload.daily_target });
+        await loadSetup();
+        msg = tStr('targetUpdated', payload.daily_target);
+      } else if (actionType === 'setup_menu') {
+        await api('POST', '/api/menu', { name: payload.name, price: payload.price });
+        msg = tStr('menuAdded', payload.name, payload.price);
+        if (state.currentView === 'settings') await loadSettings();
+      }
+      showToast(msg, 'success');
+      showFeedback(msg);
+      speak(msg);
+    } catch (_) {
+      const errMsg = tStr('actionFailed');
+      showToast(errMsg, 'error');
+      showFeedback(errMsg);
+      speak(errMsg);
+    }
+    return;
+  }
+
   if (state.pendingBill.mode === 'expense') {
     const saved = await api('POST', '/api/expense', {
       items: state.pendingBill.items,
