@@ -1313,10 +1313,10 @@ function renderOnboardingStep() {
   document.getElementById('onb-step-label').textContent = `Step ${step} of 4`;
   const body = document.getElementById('onb-body');
   if (step === 1) {
-    body.innerHTML = `<div class="form-stack"><label><span>Business Name</span><input id="onb-shop" type="text" value="${state.vendor?.shop_name || 'Raju Tea Stall'}"></label><label><span>City</span><input id="onb-city" type="text" value="${state.vendor?.city || 'Chennai'}"></label><label><span>Preferred Language</span><select id="onb-lang"><option value="hi-IN">Hindi / Hinglish</option><option value="ta-IN">Tamil</option><option value="en-IN">English (IN)</option></select></label></div>`;
+    body.innerHTML = `<div class="form-stack"><label><span>Business Name</span><input id="onb-shop" type="text" value="${state.vendor?.shop_name || 'Raju Tea Stall'}"></label><label><span>City</span><input id="onb-city" type="text" value="${state.vendor?.city || 'Chennai'}"></label><label><span>Preferred Language</span><select id="onb-lang"><option value="hi-IN">Hindi / Hinglish (हिन्दी)</option><option value="ta-IN">Tamil (தமிழ்)</option><option value="kn-IN">Kannada (ಕನ್ನಡ)</option><option value="te-IN">Telugu (తెలుగు)</option><option value="bn-IN">Bengali (বাংলা)</option><option value="mr-IN">Marathi (मराठी)</option><option value="en-IN">English (India)</option></select></label></div>`;
     document.getElementById('onb-lang').value = state.vendor?.language || 'hi-IN';
   } else if (step === 2) {
-    body.innerHTML = `<p class="muted-sm">Your menu comes pre-loaded with Chai (₹15), Coffee (₹20), Samosa (₹15), Bajji (₹10), Vada (₹12), and Lemon Soda (₹15). You can add or edit items anytime in Settings.</p>`;
+    body.innerHTML = `<p class="muted-sm">Your shop comes pre-loaded with Chai (₹15), Coffee (₹20), Samosa (₹15), Bajji (₹10), Vada (₹12), and Lemon Soda (₹15) plus tracked ingredients (Milk, Sugar, Tea Leaves, Oil, Maida, Potatoes, Besan, Lemons, Coffee Powder).</p><p class="muted-sm" style="margin-top:8px;"><strong>You can add custom menu items, new ingredients, and recipes anytime</strong> in <em>Settings</em> / <em>Inventory</em>, or directly by voice (e.g., <em>"add ingredient ginger 3 kg"</em>, <em>"add recipe chai ginger 0.01"</em>, <em>"add menu poha 25"</em>).</p>`;
   } else if (step === 3) {
     body.innerHTML = `<div class="form-stack"><label><span>Minimum Daily Earning Target (₹)</span><input id="onb-target" type="number" value="${state.vendor?.daily_target || 2000}"></label></div>`;
   } else {

@@ -91,12 +91,13 @@ def _normalize_number_words(text: str) -> str:
         # English
         "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
         "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
-        # Hindi / Marathi Romanized + Devanagari
+        # Hindi / Marathi Romanized + Devanagari (literary + colloquial)
         "ek": "1", "do": "2", "teen": "3", "char": "4", "paanch": "5", "panch": "5",
         "chhah": "6", "saat": "7", "aath": "8", "nau": "9", "das": "10",
         "don": "2", "pach": "5",
         "एक": "1", "दो": "2", "तीन": "3", "चार": "4", "पांच": "5", "पाँच": "5",
-        "छह": "6", "सात": "7", "आठ": "8", "नौ": "9", "दस": "10", "दोन": "2", "पाच": "5",
+        "छह": "6", "सात": "7", "आठ": "8", "नौ": "9", "दस": "10",
+        "दोन": "2", "पाच": "5", "सहा": "6", "नऊ": "9", "दहा": "10",
         # Tamil Romanized + Literary + Colloquial Spoken Script
         "oru": "1", "onnu": "1", "rendu": "2", "moonu": "3", "naalu": "4", "anju": "5",
         "ஒரு": "1", "ஒண்ணு": "1", "ஒன்னு": "1", "ஒன்று": "1",
@@ -112,9 +113,11 @@ def _normalize_number_words(text: str) -> str:
         # Telugu Romanized + Script
         "okati": "1", "moodu": "3", "naalugu": "4",
         "ఒకటి": "1", "రెండు": "2", "మూడు": "3", "నాలుగు": "4", "అయిదు": "5", "ఐదు": "5",
-        # Bengali Romanized + Script
-        "dui": "2", "tin": "3",
-        "এক": "1", "দুই": "2", "তিন": "3", "চার": "4", "পাঁচ": "5",
+        "ఆరు": "6", "ఏడు": "7", "ఎనిమిది": "8", "తొమ్మిది": "9", "పది": "10",
+        # Bengali Romanized + Literary + Colloquial Script
+        "dui": "2", "tin": "3", "ekta": "1", "duto": "2", "tinte": "3", "charte": "4", "panchta": "5",
+        "এক": "1", "একটা": "1", "দুই": "2", "দুটো": "2", "তিন": "3", "তিনটে": "3",
+        "চার": "4", "চারটে": "4", "পাঁচ": "5", "পাঁচটা": "5",
         "ছয়": "6", "সাত": "7", "আট": "8", "নয়": "9", "দশ": "10",
     }
     words = text.split()
@@ -371,12 +374,16 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "lime soda": "lemon_soda", "lime": "lemon_soda", "lime juice": "lemon_soda", "fresh lime": "lemon_soda",
         "shikanji": "lemon_soda", "nimbu sharbat": "lemon_soda",
         "goli soda": "lemon_soda", "sarbath": "lemon_soda", "sharbath": "lemon_soda", "nannari": "lemon_soda",
-        # Hindi
+        # Hindi (literary + colloquial street-stall slang)
         "चाय": "chai", "चाए": "chai", "चाई": "chai", "कड़क चाय": "chai", "कटिंग": "chai",
-        "कॉफी": "coffee", "कॉफ़ी": "coffee",
+        "अदरक चाय": "chai", "इलायची चाय": "chai", "मसाला चाय": "chai", "गरम चाय": "chai",
+        "कॉफी": "coffee", "कॉफ़ी": "coffee", "फिल्टर कॉफी": "coffee",
         "समोसा": "samosa", "समोसे": "samosa", "भज्जी": "bajji", "भजिया": "bajji",
-        "पकोड़ा": "bajji", "पकोड़े": "bajji", "वड़ा": "vada", "वडा": "vada", "वड़े": "vada", "बड़ा": "vada",
-        "नींबू": "lemon_soda", "नींबू पानी": "lemon_soda", "नींबू सोडा": "lemon_soda", "सोडा": "lemon_soda", "शिकंजी": "lemon_soda",
+        "आलू भजिया": "bajji", "मिर्ची भजिया": "bajji", "प्याज पकोड़ा": "bajji",
+        "पकोड़ा": "bajji", "पकोड़े": "bajji", "बोंडा": "bajji",
+        "वड़ा": "vada", "वडा": "vada", "वड़े": "vada", "बड़ा": "vada", "मेदू वड़ा": "vada", "बटाटा वड़ा": "vada",
+        "नींबू": "lemon_soda", "नींबू पानी": "lemon_soda", "नींबू सोडा": "lemon_soda",
+        "नींबू शरबत": "lemon_soda", "मीठा सोडा": "lemon_soda", "सोडा": "lemon_soda", "शिकंजी": "lemon_soda",
         # Tamil (literary + colloquial street-stall slang)
         "டீ": "chai", "தேநீர்": "chai", "சாய்": "chai", "சாயா": "chai", "சுடு டீ": "chai",
         "இஞ்சி டீ": "chai", "ஏலக்காய் டீ": "chai", "மசாலா டீ": "chai", "பால் டீ": "chai",
@@ -397,24 +404,38 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
         "கோலி சோடா": "lemon_soda", "சர்பத்": "lemon_soda", "நன்னாரி": "lemon_soda",
         "நன்னாரி சர்பத்": "lemon_soda", "உப்பு சோடா": "lemon_soda", "இனிப்பு சோடா": "lemon_soda",
         "எலுமிச்சை": "lemon_soda",
-        # Kannada
-        "ಚಹಾ": "chai", "ಟೀ": "chai", "ಚಾಯ್": "chai", "ಕಾಫಿ": "coffee", "ಕಾಫೀ": "coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ": "coffee",
-        "ಸಮೋಸಾ": "samosa", "ಸಮೋಸೆ": "samosa", "ಬಜ್ಜಿ": "bajji", "ಬೋಂಡಾ": "bajji", "ಪಕೋಡಾ": "bajji",
-        "ವಡೆ": "vada", "ವಡಾ": "vada", "ಮೆದು ವಡೆ": "vada",
-        "ನಿಂಬೆ ಸೋಡಾ": "lemon_soda", "ನಿಂಬೆ": "lemon_soda", "ಸೋಡಾ": "lemon_soda", "ಪಾನಕ": "lemon_soda",
-        # Telugu
-        "టీ": "chai", "చాయ్": "chai", "కాఫీ": "coffee", "సమోసా": "samosa",
-        "బజ్జీ": "bajji", "పకోడీ": "bajji", "వడ": "vada", "వడా": "vada", "గారె": "vada",
-        "నిమ్మ సోడా": "lemon_soda", "నిమ్మ": "lemon_soda", "సోడా": "lemon_soda", "నిమ్మరసం": "lemon_soda",
-        # Bengali
+        # Kannada (literary + colloquial street-stall slang)
+        "ಚಹಾ": "chai", "ಟೀ": "chai", "ಚಾಯ್": "chai", "ಶುಂಠಿ ಚಹಾ": "chai", "ಮಸಾಲೆ ಚಹಾ": "chai", "ಬಿಸಿ ಚಹಾ": "chai",
+        "ಕಾಫಿ": "coffee", "ಕಾಫೀ": "coffee", "ಫಿಲ್ಟರ್ ಕಾಫಿ": "coffee", "ಡಿಗ್ರಿ ಕಾಫಿ": "coffee",
+        "ಸಮೋಸಾ": "samosa", "ಸಮೋಸೆ": "samosa",
+        "ಬಜ್ಜಿ": "bajji", "ಬೋಂಡಾ": "bajji", "ಪಕೋಡಾ": "bajji", "ಮೈಸೂರು ಬೋಂಡಾ": "bajji",
+        "ಈರುಳ್ಳಿ ಬಜ್ಜಿ": "bajji", "ಮೆಣಸಿನಕಾಯಿ ಬಜ್ಜಿ": "bajji", "ಬಾಳೆಕಾಯಿ ಬಜ್ಜಿ": "bajji",
+        "ವಡೆ": "vada", "ವಡಾ": "vada", "ಮೆದು ವಡೆ": "vada", "ಮಸಾಲೆ ವಡೆ": "vada", "ಉದ್ದಿನ ವಡೆ": "vada",
+        "ನಿಂಬೆ ಸೋಡಾ": "lemon_soda", "ನಿಂಬೆ": "lemon_soda", "ಸೋಡಾ": "lemon_soda",
+        "ಪಾನಕ": "lemon_soda", "ನಿಂಬೆ ಶರಬತ್ತು": "lemon_soda", "ಗೋಲಿ ಸೋಡಾ": "lemon_soda",
+        # Telugu (literary + colloquial street-stall slang)
+        "టీ": "chai", "చాయ్": "chai", "అల్లం టీ": "chai", "మసాలా టీ": "chai", "ఇరానీ చాయ్": "chai",
+        "కాఫీ": "coffee", "ఫిల్టర్ కాఫీ": "coffee", "సమోసా": "samosa",
+        "బజ్జీ": "bajji", "పకోడీ": "bajji", "పునుగులు": "bajji",
+        "మిరపకాయ బజ్జీ": "bajji", "ఉల్లిపాయ పకోడీ": "bajji", "అరటికాయ బజ్జీ": "bajji",
+        "వడ": "vada", "వడా": "vada", "గారె": "vada", "మినప వడ": "vada", "మెదు వడ": "vada", "మసాలా వడ": "vada",
+        "నిమ్మ సోడా": "lemon_soda", "నిమ్మ": "lemon_soda", "సోడా": "lemon_soda",
+        "నిమ్మరసం": "lemon_soda", "గోలీ సోడా": "lemon_soda", "సుగంధ": "lemon_soda",
+        # Bengali (literary + colloquial street-stall slang)
         "চা": "chai", "চায়": "chai", "লাল চা": "chai", "দুধ চা": "chai",
+        "আদা চা": "chai", "মসলা চা": "chai", "লিকার চা": "chai",
         "কফি": "coffee", "সমোসা": "samosa", "সিঙ্গারা": "samosa", "সিঙাড়া": "samosa",
-        "বড়া": "vada", "পকোড়া": "bajji", "ভাজা": "bajji",
-        "লেবু সোডা": "lemon_soda", "লেবু": "lemon_soda", "সোডা": "lemon_soda", "শরবত": "lemon_soda",
-        # Marathi
-        "चहा": "chai", "कटिंग चहा": "chai", "कॉफी": "coffee", "समोसा": "samosa",
-        "भजी": "bajji", "कांदा भजी": "bajji", "वडा": "vada", "बटाटा वडा": "vada",
-        "लिंबू सोडा": "lemon_soda", "लिंबू": "lemon_soda", "सोडा": "lemon_soda", "सरबत": "lemon_soda",
+        "বড়া": "vada", "ডালের বড়া": "vada",
+        "পকোড়া": "bajji", "ভাজা": "bajji", "আলুর চপ": "bajji", "বেগুনি": "bajji", "পেঁয়াজি": "bajji",
+        "লেবু সোডা": "lemon_soda", "লেবু": "lemon_soda", "সোডা": "lemon_soda",
+        "শরবত": "lemon_soda", "লেবুর শরবত": "lemon_soda", "লেবু জল": "lemon_soda",
+        # Marathi (literary + colloquial street-stall slang)
+        "चहा": "chai", "कटिंग चहा": "chai", "आले चहा": "chai", "मसाला चहा": "chai", "बासुंदी चहा": "chai",
+        "कॉफी": "coffee", "समोसा": "samosa",
+        "भजी": "bajji", "कांदा भजी": "bajji", "बटाटा भजी": "bajji", "मिरची भजी": "bajji",
+        "वडा": "vada", "बटाटा वडा": "vada", "मेदू वडा": "vada", "साबुदाणा वडा": "vada",
+        "लिंबू सोडा": "lemon_soda", "लिंबू": "lemon_soda", "सोडा": "lemon_soda",
+        "सरबत": "lemon_soda", "लिंबू सरबत": "lemon_soda", "गोली सोडा": "lemon_soda",
     }
 
     def _match_menu_item(word: str) -> Optional[dict]:
