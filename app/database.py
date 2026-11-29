@@ -270,6 +270,26 @@ async def add_recipe(menu_item_name: str, ingredient_name: str, qty_per_unit: fl
         return {"food": menu_item_name.strip().lower(), "ingredient": ingredient_name.strip().lower(), "qty_per_unit": float(qty_per_unit)}
 
 
+async def remove_recipe(menu_item_name: str, ingredient_name: str, db_path: str = DB_PATH) -> bool:
+    """Remove an ingredient link from a menu item's recipe."""
+    async with aiosqlite.connect(db_path) as db:
+        db.row_factory = aiosqlite.Row
+        m_row = await (
+            await db.execute("SELECT id FROM menu_items WHERE LOWER(name) = ? AND active = 1", (menu_item_name.strip().lower(),))
+        ).fetchone()
+        i_row = await (
+            await db.execute("SELECT id FROM ingredients WHERE LOWER(name) = ?", (ingredient_name.strip().lower(),))
+        ).fetchone()
+        if not m_row or not i_row:
+            return False
+        cur = await db.execute(
+            "DELETE FROM recipes WHERE menu_item_id = ? AND ingredient_id = ?",
+            (m_row["id"], i_row["id"]),
+        )
+        await db.commit()
+        return cur.rowcount > 0
+
+
 def _normalize_bill_items(items: list[dict]) -> tuple[list[dict], float]:
     """Compute per-item totals and grand_total deterministically in Python code."""
     normalized = []

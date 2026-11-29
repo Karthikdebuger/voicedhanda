@@ -42,6 +42,8 @@ const UI_STRINGS = {
     menuAdded: (n, p) => `Menu mein ${n} ₹${p} par jod diya.`,
     removedItem: (n) => `${n} hata diya.`,
     updatedItem: (n, q) => `${n} ab ${q} ho gaya.`,
+    menuRemoved: (n) => `${n} menu se hata diya.`,
+    recipeRemoved: (f, i) => `${f} recipe se ${i} hata diya.`,
   },
   'ta-IN': {
     billPreview: (t) => `பில் மொத்தம் ${t} ரூபாய். உறுதிப்படுத்த Confirm சொல்லவும்.`,
@@ -86,6 +88,8 @@ const UI_STRINGS = {
     menuAdded: (n, p) => `மெனுவில் ${n} ₹${p} சேர்க்கப்பட்டது.`,
     removedItem: (n) => `${n} நீக்கப்பட்டது.`,
     updatedItem: (n, q) => `${n} எண்ணிக்கை ${q} ஆக மாற்றப்பட்டது.`,
+    menuRemoved: (n) => `மெனுவில் இருந்து ${n} நீக்கப்பட்டது.`,
+    recipeRemoved: (f, i) => `${f} செய்முறையிலிருந்து ${i} நீக்கப்பட்டது.`,
   },
   'kn-IN': {
     billPreview: (t) => `ಬಿಲ್ ಒಟ್ಟು ${t} ರೂಪಾಯಿ. ದೃಢೀಕರಿಸಲು Confirm ಹೇಳಿ.`,
@@ -130,6 +134,8 @@ const UI_STRINGS = {
     menuAdded: (n, p) => `ಮೆನುಗೆ ${n} ₹${p} ಸೇರಿಸಲಾಗಿದೆ.`,
     removedItem: (n) => `${n} ತೆಗೆದುಹಾಕಲಾಗಿದೆ.`,
     updatedItem: (n, q) => `${n} ಪ್ರಮಾಣ ${q} ಆಗಿದೆ.`,
+    menuRemoved: (n) => `ಮೆನುವಿನಿಂದ ${n} ತೆಗೆದುಹಾಕಲಾಗಿದೆ.`,
+    recipeRemoved: (f, i) => `${f} ಪಾಕವಿಧಾನದಿಂದ ${i} ತೆಗೆದುಹಾಕಲಾಗಿದೆ.`,
   },
   'te-IN': {
     billPreview: (t) => `బిల్ మొత్తం ${t} రూపాయలు. Confirm చెప్పండి.`,
@@ -174,6 +180,8 @@ const UI_STRINGS = {
     menuAdded: (n, p) => `మెనూలో ${n} ₹${p} జోడించబడింది.`,
     removedItem: (n) => `${n} తొలగించబడింది.`,
     updatedItem: (n, q) => `${n} పరిమాణం ${q} కు మార్చబడింది.`,
+    menuRemoved: (n) => `మెనూ నుండి ${n} తొలగించబడింది.`,
+    recipeRemoved: (f, i) => `${f} వంటకం నుండి ${i} తొలగించబడింది.`,
   },
   'en-IN': {
     billPreview: (t) => `Bill total is ${t} rupees. Say confirm or tap Confirm.`,
@@ -218,6 +226,8 @@ const UI_STRINGS = {
     menuAdded: (n, p) => `Added ${n} at ₹${p} to menu.`,
     removedItem: (n) => `Removed ${n}.`,
     updatedItem: (n, q) => `Updated ${n} to ${q}.`,
+    menuRemoved: (n) => `Removed ${n} from menu.`,
+    recipeRemoved: (f, i) => `Removed ${i} from ${f} recipe.`,
   },
   'bn-IN': {
     billPreview: (t) => `বিল মোট ${t} টাকা। নিশ্চিত করতে Confirm বলুন।`,
@@ -262,6 +272,8 @@ const UI_STRINGS = {
     menuAdded: (n, p) => `মেনুতে ${n} ₹${p} যোগ হয়েছে।`,
     removedItem: (n) => `${n} সরানো হয়েছে।`,
     updatedItem: (n, q) => `${n} এখন ${q} হয়েছে।`,
+    menuRemoved: (n) => `মেনু থেকে ${n} সরানো হয়েছে।`,
+    recipeRemoved: (f, i) => `${f} রেসিপি থেকে ${i} সরানো হয়েছে।`,
   },
   'mr-IN': {
     billPreview: (t) => `बिल एकूण ${t} रुपये. खात्री करण्यासाठी Confirm म्हणा.`,
@@ -306,6 +318,8 @@ const UI_STRINGS = {
     menuAdded: (n, p) => `मेनूमध्ये ${n} ₹${p} जोडले.`,
     removedItem: (n) => `${n} काढले आहे.`,
     updatedItem: (n, q) => `${n} आता ${q} झाले आहे.`,
+    menuRemoved: (n) => `मेनूमधून ${n} काढले आहे.`,
+    recipeRemoved: (f, i) => `${f} पाककृतीमधून ${i} काढले आहे.`,
   },
 };
 
@@ -438,12 +452,12 @@ function initSpeechRecognition() {
     state.isRecording = true;
     state.latestTranscript = '';
     state.recordSeconds = 0;
-    const isActiveListen = !state.handsFree || Date.now() < state.wakeActiveUntil;
+    const isActiveListen = !state.handsFree || Date.now() < state.wakeActiveUntil || Boolean(state.pendingBill);
     document.getElementById('mic-button').classList.toggle('recording', isActiveListen);
     document.getElementById('topbar-mic-btn')?.classList.toggle('recording', isActiveListen);
     document.getElementById('audio-bars').classList.toggle('hidden', !isActiveListen);
     document.getElementById('mic-status').textContent = state.handsFree
-      ? (isActiveListen ? 'Awake! Speak your command...' : `🟢 Mic Active — ${tStr('wakeIdle')}`)
+      ? (isActiveListen ? 'Awake! Speak item, Confirm, or Cancel...' : `🟢 Mic Active — ${tStr('wakeIdle')}`)
       : tStr('micListening');
     clearInterval(state.recordInterval);
     clearTimeout(state.noSpeechTimer);
@@ -485,8 +499,8 @@ function initSpeechRecognition() {
     const shouldShow =
       !state.handsFree ||
       Date.now() < state.wakeActiveUntil ||
-      hasWake ||
-      (state.pendingBill && (isConfirmPhrase(lowerClean) || isCancelPhrase(lowerClean)));
+      Boolean(state.pendingBill) ||
+      hasWake;
     if (shouldShow) {
       document.getElementById('transcript-text').textContent = clean;
     } else if (state.handsFree) {
@@ -684,19 +698,24 @@ function handleHandsFreeSpeech(rawText) {
   const hasWakeWord = WAKE_REGEX.test(lower);
   const inWakeWindow = Date.now() < state.wakeActiveUntil;
 
-  if (state.pendingBill && (isConfirmPhrase(lower) || isCancelPhrase(lower))) {
-    state.wakeActiveUntil = 0;
-    handleTranscript(rawText);
+  // While a draft bill/expense is open, stay awake without requiring the wake word again
+  // so the vendor can add missed items, edit quantities, Confirm, or Reject/Cancel naturally.
+  if (state.pendingBill) {
+    const wakeMatchPending = rawText.match(WAKE_REGEX);
+    const cmdText = wakeMatchPending
+      ? rawText.slice(wakeMatchPending.index + wakeMatchPending[0].length).trim() || rawText
+      : rawText;
+    handleTranscript(cmdText);
     return;
   }
   if (!hasWakeWord && !inWakeWindow) {
-    document.getElementById('mic-status').textContent = tStr('wakeIdle');
+    document.getElementById('mic-status').textContent = `🟢 Mic Active — ${tStr('wakeIdle')}`;
     return;
   }
   const wakeMatch = rawText.match(WAKE_REGEX);
   const stripped = wakeMatch ? rawText.slice(wakeMatch.index + wakeMatch[0].length).trim() : rawText.trim();
   if (!stripped) {
-    state.wakeActiveUntil = Date.now() + 12000;
+    state.wakeActiveUntil = Date.now() + 15000;
     document.getElementById('mic-button').classList.add('recording');
     document.getElementById('topbar-mic-btn')?.classList.add('recording');
     document.getElementById('audio-bars').classList.remove('hidden');
@@ -880,6 +899,30 @@ async function handleTranscript(transcript) {
       speak(msg);
       showToast(msg, 'success');
       if (state.currentView === 'inventory') await loadInventory();
+    } else if (parsed.intent === 'remove_recipe' && parsed.items?.length) {
+      const rec = parsed.items[0];
+      await api('DELETE', `/api/recipes?food=${encodeURIComponent(rec.food)}&ingredient=${encodeURIComponent(rec.ingredient)}`);
+      const msg = tStr('recipeRemoved', rec.food, rec.ingredient);
+      showFeedback(msg);
+      speak(msg);
+      showToast(msg, 'info');
+      if (state.currentView === 'inventory') await loadInventory();
+    } else if (parsed.intent === 'remove_menu' && parsed.items?.length) {
+      const targetName = parsed.items[0].name.toLowerCase();
+      const menuList = await api('GET', '/api/menu');
+      const found = menuList.find((m) => m.name.toLowerCase() === targetName || m.name.toLowerCase().includes(targetName));
+      if (found) {
+        await api('DELETE', `/api/menu/${found.id}`);
+        const msg = tStr('menuRemoved', found.name);
+        showFeedback(msg);
+        speak(msg);
+        showToast(msg, 'info');
+        if (state.currentView === 'settings') await loadSettings();
+      } else {
+        const msg = tStr('notUnderstood');
+        showFeedback(msg);
+        showToast(`Menu item '${targetName}' not found`, 'info');
+      }
     } else if (parsed.intent === 'setup' && parsed.items?.length) {
       const sItem = parsed.items[0];
       if (sItem.type === 'target') {

@@ -42,6 +42,7 @@ from app.database import (
     get_weekday_averages,
     get_weekly_summary,
     init_db,
+    remove_recipe,
     reset_demo_database,
     restock_ingredient,
     save_bill,
@@ -269,6 +270,14 @@ async def api_add_recipe(payload: RecipeRequest):
     if not res:
         raise HTTPException(status_code=404, detail="Menu item or ingredient not found")
     return res
+
+
+@app.delete("/api/recipes")
+async def api_remove_recipe(food: str, ingredient: str):
+    ok = await remove_recipe(food, ingredient)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Recipe link not found")
+    return {"deleted": True, "food": food, "ingredient": ingredient}
 
 
 @app.post("/api/restock")

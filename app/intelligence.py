@@ -187,18 +187,43 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
                 "source": "fallback",
             }
 
-    # 3. Add Recipe by voice in all 7 languages:
-    # e.g. "add recipe chai jaggery 0.02", "रेसिपी जोड़ो चाय अदरक 0.01"
+    remove_verbs = [
+        "remove", "delete", "drop", "hatayo", "hatao", "nikalo",
+        "हटाओ", "निकालो", "डिलीट", "நீக்கு", "அகற்று", "ತೆಗೆದುಹಾಕು", "ತೆಗೆ",
+        "తొలగించు", "తీసివేయి", "সরাও", "বাদ দাও", "काढा", "काढून टाका",
+    ]
+
+    # 3. Add or Remove Recipe by voice in all 7 languages:
+    # e.g. "add recipe chai jaggery 0.02" OR "remove ginger from chai recipe"
     rec_kws = ["recipe", "रेसिपी", "सெய்முறை", "ಪಾಕವಿಧಾನ", "వంటకం", "রেসিপি", "पाककृती"]
-    if any(k in text for k in rec_kws) and re.search(r"\d", text):
-        cleaned_rec = re.sub("|".join(rec_kws + ["add", "link", "जोड़ो", "சேர்", "ಸೇರಿಸು", "జోడించు", "যোগ", "जोडा"]), " ", text)
-        m = re.search(r"([^\d\s]+)\s+([^\d\s]+)\s+(\d+(?:\.\d+)?)", cleaned_rec.strip())
-        if m:
-            return {
-                "intent": "add_recipe",
-                "items": [{"food": m.group(1), "ingredient": m.group(2), "qty_per_unit": float(m.group(3))}],
-                "source": "fallback",
-            }
+    if any(k in text for k in rec_kws):
+        if any(rv in text for rv in remove_verbs):
+            cleaned_rem = re.sub(
+                "|".join(re.escape(w) for w in rec_kws + remove_verbs + ["from", "of", "for", "se", "से", "இல்", "ಇಂದ", "నుండి", "থেকে", "मधून"]),
+                " ",
+                text,
+            )
+            parts = [p for p in cleaned_rem.split() if p]
+            if len(parts) >= 2:
+                # Supports both "remove ginger from chai recipe" and "chai recipe remove ginger"
+                ing_cand, food_cand = parts[0], parts[1]
+                known_foods = {m["name"].lower() for m in menu_items}
+                if ing_cand in known_foods and food_cand not in known_foods:
+                    food_cand, ing_cand = ing_cand, food_cand
+                return {
+                    "intent": "remove_recipe",
+                    "items": [{"food": food_cand, "ingredient": ing_cand}],
+                    "source": "fallback",
+                }
+        elif re.search(r"\d", text):
+            cleaned_rec = re.sub("|".join(rec_kws + ["add", "link", "to", "for", "in", "जोड़ो", "சேர்", "ಸೇರಿಸು", "జోడించు", "যোগ", "जोडा"]), " ", text)
+            m = re.search(r"([^\d\s]+)\s+([^\d\s]+)\s+(\d+(?:\.\d+)?)", cleaned_rec.strip())
+            if m:
+                return {
+                    "intent": "add_recipe",
+                    "items": [{"food": m.group(1), "ingredient": m.group(2), "qty_per_unit": float(m.group(3))}],
+                    "source": "fallback",
+                }
 
     query_keywords = [
         "hisaab", "hisab", "profit", "kamaya", "kitna", "bata",
@@ -234,24 +259,55 @@ def _keyword_parse_transcript(transcript: str, menu_items: list[dict]) -> dict:
             "query_text": "",
             "source": "fallback",
         }
+    # Remove menu item by voice in all 7 languages:
+    # e.g. "remove soda from menu", "delete poha from menu", "मेनू से पोहा हटाओ"
+    menu_kws = ["menu", "item", "मेनू", "आइटम", "மெனு", "ஐட்டம்", "ಮೆನು", "ಐಟಂ", "మెనూ", "ఐటెమ్", "মেনু", "আইটেম", "आयटम"]
+    if any(k in text for k in menu_kws) and any(rv in text for rv in remove_verbs):
+        cleaned_rm = re.sub(
+            "|".join(re.escape(w) for w in menu_kws + remove_verbs + ["from", "in", "the", "se", "से", "में", "இல்", "ಇಂದ", "నుండి", "থেকে", "मधून"]),
+            " ",
+            text,
+        )
+        name_clean = re.sub(r"\s+", "_", cleaned_rm.strip())
+        if name_clean:
+            return {
+                "intent": "remove_menu",
+                "items": [{"name": name_clean}],
+                "query_text": "",
+                "source": "fallback",
+            }
+
     menu_add_triggers = [
-        "add menu", "new item", "menu add", "मेनू", "नया आइटम", "जोड़ो",
+        "add new item", "new item", "add menu", "menu add", "मेनू", "नया आइटम", "जोड़ो",
         "புதிய ஐட்டம்", "மெனு", "சேர்", "ಹೊಸ ಐಟಂ", "ಮೆನು", "ಸೇರಿಸು",
         "కొత్త ఐటెమ్", "మెనూ", "జోడించు", "নতুন আইটেম", "মেনু", "যোগ",
         "नवीन आयटम", "मेनू", "जोडा",
     ]
-    if (text.startswith("add ") or any(t in text for t in menu_add_triggers)) and re.search(r"\d+", text):
-        cleaned_menu = re.sub("|".join(re.escape(t) for t in menu_add_triggers + ["add", "item", "price", "rs", "rupye", "रुपये", "ரூபாய்", "ರೂಪಾಯಿ", "రూపాయలు", "টাকা", "रुपये"]), " ", text)
-        m = re.search(r"([^\d]+?)\s+(\d+(?:\.\d+)?)", cleaned_menu.strip())
-        if m:
-            name_clean = re.sub(r"\s+", "_", m.group(1).strip())
+    if text.startswith("add ") or any(t in text for t in menu_add_triggers):
+        strip_words = menu_add_triggers + [
+            "add", "new", "item", "menu", "to", "in", "on", "mein", "में", "पर",
+            "க்கு", "ಗೆ", "కు", "তে", "मध्ये", "price", "rs", "rupye",
+            "रुपये", "ரூபாய்", "ರೂಪಾಯಿ", "రూపాయలు", "টাকা",
+        ]
+        cleaned_menu = re.sub("|".join(re.escape(t) for t in strip_words), " ", text).strip()
+        m_price = re.search(r"([^\d]+?)\s+(\d+(?:\.\d+)?)\s*$", cleaned_menu)
+        if m_price:
+            name_clean = re.sub(r"\s+", "_", m_price.group(1).strip())
             if name_clean:
                 return {
                     "intent": "setup",
-                    "items": [{"type": "menu", "name": name_clean, "price": float(m.group(2))}],
+                    "items": [{"type": "menu", "name": name_clean, "price": float(m_price.group(2))}],
                     "query_text": "",
                     "source": "fallback",
                 }
+        elif cleaned_menu and not re.search(r"\d", cleaned_menu):
+            name_clean = re.sub(r"\s+", "_", cleaned_menu)
+            return {
+                "intent": "setup",
+                "items": [{"type": "menu", "name": name_clean, "price": 20.0}],
+                "query_text": "",
+                "source": "fallback",
+            }
 
     # Check if it's a restock command in any language
     restock_triggers = ["restock", "stock add", "bharo", "स्टॉक भरो", "இருப்பு சேர்", "ದಾಸ್ತಾನು ಸೇರಿಸು", "స్టాక్", "স্টক যোগ", "साठा भरा"]
