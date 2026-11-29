@@ -19,10 +19,12 @@ Built for the **Scaler × Wispr Flow "India Runs on Voice" Hackathon** (Small Bu
 ## Quick Start with Docker (Recommended)
 
 ```bash
-docker-compose up --build
+git clone https://github.com/Karthikdebuger/voicedhanda.git
+cd voicedhanda
+docker compose up
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in your browser. No `.env` file or API keys required!
+Open **[http://localhost:3000](http://localhost:3000)** in your browser. No `.env` file or secret API keys required!
 
 ---
 
