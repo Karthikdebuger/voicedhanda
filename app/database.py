@@ -23,6 +23,7 @@ async def init_db(db_path: str = DB_PATH) -> None:
                 lon REAL DEFAULT 80.2707,
                 daily_target REAL DEFAULT 2000.0,
                 language TEXT NOT NULL DEFAULT 'hi-IN',
+                is_demo INTEGER NOT NULL DEFAULT 1,
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP
             );
 
@@ -86,6 +87,7 @@ async def init_db(db_path: str = DB_PATH) -> None:
         for col_sql in (
             "ALTER TABLE ingredients ADD COLUMN current_stock REAL DEFAULT 10.0",
             "ALTER TABLE ingredients ADD COLUMN min_stock REAL DEFAULT 2.0",
+            "ALTER TABLE vendor_config ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 1",
         ):
             try:
                 await db.execute(col_sql)
